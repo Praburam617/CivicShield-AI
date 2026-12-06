@@ -179,19 +179,18 @@
             </div>
 
             <!-- Statutory Information Box -->
-            <div class="card card-civic p-3 bg-light border">
-                <h6 class="fw-bold small mb-2"><i class="fas fa-info-circle text-primary me-1"></i>Notice to Complainant
-                </h6>
-                <p class="text-muted" style="font-size: 0.785rem; line-height: 1.4;">
-                    Your intake docket has been recorded in the CivicShield system. If additional information is needed,
-                    your investigating officer will post a follow-up request to this timeline and send you an in-app
-                    alert.
+            <div class="card card-civic p-3 bg-lavender-soft border">
+                <h6 class="fw-bold small mb-2 text-indigo"><i class="fas fa-info-circle text-royal me-1"></i>Notice to Complainant</h6>
+                <p class="text-muted" style="font-size: 0.785rem; line-height: 1.45;">
+                    Your intake docket has been recorded in the CivicShield AI portal. If additional details are required, your investigating officer will post a request on this timeline and notify you.
                 </p>
+                {% if current_user.is_citizen %}
                 <div class="pt-2 border-top">
-                    <button type="button" class="btn btn-sm btn-outline-secondary w-100 btn-open-assistant">
-                        <i class="fas fa-hands-helping me-1"></i> Ask Citizen Help Desk
+                    <button type="button" class="btn btn-sm btn-civic-indigo w-100 btn-open-assistant">
+                        <i class="fas fa-comments me-1"></i> Ask JAO AI
                     </button>
                 </div>
+                {% endif %}
             </div>
         </div>
     </div>

@@ -159,10 +159,26 @@ def my_reports():
 
     page = request.args.get('page', 1, type=int)
     status_filter = request.args.get('status', '').strip()
+    search = request.args.get('search', '').strip()
+    date_from = request.args.get('date_from', '').strip()
 
     query = Report.query.filter_by(user_id=current_user.id, is_draft=False)
-    if status_filter:
+    if status_filter and status_filter != 'All':
         query = query.filter_by(status=status_filter)
+    if search:
+        like_term = f"%{search}%"
+        query = query.filter(
+            (Report.complaint_number.ilike(like_term)) |
+            (Report.title.ilike(like_term)) |
+            (Report.crime_category.ilike(like_term)) |
+            (Report.police_station.ilike(like_term))
+        )
+    if date_from:
+        try:
+            dt_from = datetime.strptime(date_from, '%Y-%m-%d')
+            query = query.filter(Report.created_at >= dt_from)
+        except ValueError:
+            pass
 
     reports = query.order_by(Report.created_at.desc()).paginate(page=page, per_page=10)
 
@@ -170,7 +186,9 @@ def my_reports():
         'reports/my_reports.html',
         title='My Complaints',
         reports=reports,
-        current_status=status_filter
+        current_status=status_filter,
+        search=search,
+        date_from=date_from
     )
 
 

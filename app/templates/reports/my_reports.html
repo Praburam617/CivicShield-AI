@@ -3,7 +3,7 @@
 {% block title %}My Complaints — CivicShield AI{% endblock %}
 
 {% block content %}
-<div class="container py-3">
+<div class="container container-civic py-4">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
@@ -16,9 +16,9 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold text-dark mb-1">
-                <i class="fas fa-list-check text-primary me-2"></i>My Registered Complaints
+                <i class="fas fa-list-check text-royal me-2"></i>My Registered Complaints
             </h3>
-            <p class="text-muted small mb-0">Track and manage your submitted incident reports and investigation history.</p>
+            <p class="text-muted small mb-0">Search, filter, and track your submitted incident reports and investigation history.</p>
         </div>
         <div>
             <a href="{{ url_for('user.submit_report') }}" class="btn btn-civic-primary">
@@ -27,18 +27,38 @@
         </div>
     </div>
 
-    <!-- Status Filters Bar -->
+    <!-- Search, Status & Date Filters -->
     <div class="card card-civic p-3 mb-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="small fw-semibold text-muted text-uppercase">Filter Status:</div>
-            <div class="btn-group btn-group-sm flex-wrap" role="group">
-                <a href="{{ url_for('user.my_reports') }}" class="btn btn-outline-secondary {% if not current_status %}active{% endif %}">All</a>
-                <a href="{{ url_for('user.my_reports', status='Pending') }}" class="btn btn-outline-secondary {% if current_status == 'Pending' %}active{% endif %}">Pending</a>
-                <a href="{{ url_for('user.my_reports', status='Under Investigation') }}" class="btn btn-outline-secondary {% if current_status == 'Under Investigation' %}active{% endif %}">Under Investigation</a>
-                <a href="{{ url_for('user.my_reports', status='Action Required') }}" class="btn btn-outline-secondary {% if current_status == 'Action Required' %}active{% endif %}">Action Required</a>
-                <a href="{{ url_for('user.my_reports', status='Resolved') }}" class="btn btn-outline-secondary {% if current_status == 'Resolved' %}active{% endif %}">Resolved</a>
+        <form method="GET" action="{{ url_for('user.my_reports') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Search Complaints</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-lavender-soft text-indigo"><i class="fas fa-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Ref, title, category, station..." value="{{ search or '' }}">
+                </div>
             </div>
-        </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-muted mb-1">Status</label>
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Under Investigation" {% if current_status == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+                    <option value="Evidence Collected" {% if current_status == 'Evidence Collected' %}selected{% endif %}>Evidence Collected</option>
+                    <option value="Action Required" {% if current_status == 'Action Required' %}selected{% endif %}>Action Required</option>
+                    <option value="Resolved" {% if current_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-6">
+                <label class="form-label small text-muted mb-1">Filed From</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from or '' }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-civic-primary btn-sm flex-grow-1">
+                    <i class="fas fa-filter me-1"></i> Apply
+                </button>
+                <a href="{{ url_for('user.my_reports') }}" class="btn btn-civic-secondary btn-sm">Reset</a>
+            </div>
+        </form>
     </div>
 
     <!-- Complaints Table -->
@@ -50,8 +70,8 @@
                         <thead>
                             <tr>
                                 <th>Complaint Reference</th>
-                                <th>Title & Category</th>
-                                <th>Location & Station</th>
+                                <th>Title &amp; Category</th>
+                                <th>Location &amp; Station</th>
                                 <th>Incident Date</th>
                                 <th>Status</th>
                                 <th class="text-end">Actions</th>
@@ -61,7 +81,7 @@
                             {% for r in reports.items %}
                                 <tr>
                                     <td>
-                                        <a href="{{ url_for('user.report_detail', report_id=r.id) }}" class="fw-bold text-decoration-none text-primary">
+                                        <a href="{{ url_for('user.report_detail', report_id=r.id) }}" class="fw-bold text-decoration-none text-royal">
                                             {{ r.complaint_number }}
                                         </a>
                                         <div class="text-muted" style="font-size: 0.75rem;">
@@ -69,10 +89,10 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="fw-semibold text-dark text-truncate" style="max-width: 250px;" title="{{ r.title }}">
+                                        <div class="fw-semibold text-dark text-truncate" style="max-width: 240px;" title="{{ r.title }}">
                                             {{ r.title }}
                                         </div>
-                                        <span class="badge bg-light text-secondary border" style="font-size: 0.725rem;">
+                                        <span class="badge bg-lavender-soft text-indigo border" style="font-size: 0.72rem;">
                                             {{ r.crime_category }}
                                         </span>
                                     </td>
@@ -89,11 +109,11 @@
                                             {{ r.status }}
                                         </span>
                                     </td>
-                                    <td class="text-end">
-                                        <a href="{{ url_for('user.report_detail', report_id=r.id) }}" class="btn btn-sm btn-outline-secondary" title="View Dossier">
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ url_for('user.report_detail', report_id=r.id) }}" class="btn btn-sm btn-civic-secondary py-1 px-2" title="View Dossier">
                                             <i class="fas fa-eye me-1"></i> View
                                         </a>
-                                        <a href="{{ url_for('user.export_complaint_pdf', report_id=r.id) }}" class="btn btn-sm btn-outline-secondary ms-1" title="Download Case Docket PDF">
+                                        <a href="{{ url_for('user.export_complaint_pdf', report_id=r.id) }}" class="btn btn-sm btn-civic-secondary py-1 px-2 ms-1" title="Download PDF">
                                             <i class="fas fa-file-pdf text-danger"></i>
                                         </a>
                                     </td>
@@ -103,36 +123,35 @@
                     </table>
                 </div>
 
-                <!-- Pagination -->
                 {% if reports.pages > 1 %}
                     <div class="p-3 border-top d-flex justify-content-between align-items-center">
                         <span class="small text-muted">Page {{ reports.page }} of {{ reports.pages }}</span>
                         <ul class="pagination pagination-sm mb-0">
                             {% if reports.has_prev %}
-                                <li class="page-item"><a class="page-link" href="{{ url_for('user.my_reports', page=reports.prev_num, status=current_status) }}">Previous</a></li>
+                                <li class="page-item"><a class="page-link" href="{{ url_for('user.my_reports', page=reports.prev_num, status=current_status, search=search, date_from=date_from) }}">Previous</a></li>
                             {% endif %}
                             {% for p in reports.iter_pages() %}
                                 {% if p %}
                                     <li class="page-item {% if p == reports.page %}active{% endif %}">
-                                        <a class="page-link" href="{{ url_for('user.my_reports', page=p, status=current_status) }}">{{ p }}</a>
+                                        <a class="page-link" href="{{ url_for('user.my_reports', page=p, status=current_status, search=search, date_from=date_from) }}">{{ p }}</a>
                                     </li>
                                 {% else %}
                                     <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
                                 {% endif %}
                             {% endfor %}
                             {% if reports.has_next %}
-                                <li class="page-item"><a class="page-link" href="{{ url_for('user.my_reports', page=reports.next_num, status=current_status) }}">Next</a></li>
+                                <li class="page-item"><a class="page-link" href="{{ url_for('user.my_reports', page=reports.next_num, status=current_status, search=search, date_from=date_from) }}">Next</a></li>
                             {% endif %}
                         </ul>
                     </div>
                 {% endif %}
             {% else %}
                 <div class="text-center py-5">
-                    <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center p-4 mb-3 text-muted">
+                    <div class="rounded-circle bg-lavender-soft d-inline-flex align-items-center justify-content-center p-4 mb-3 text-indigo">
                         <i class="fas fa-folder-open fs-2"></i>
                     </div>
                     <h6 class="fw-bold text-dark">No Complaints Found</h6>
-                    <p class="text-muted small mb-3">No incident reports match your current filter selection.</p>
+                    <p class="text-muted small mb-3">No incident reports match your current search or filter criteria.</p>
                     <a href="{{ url_for('user.submit_report') }}" class="btn btn-civic-primary">
                         <i class="fas fa-plus me-1"></i> File New Incident
                     </a>

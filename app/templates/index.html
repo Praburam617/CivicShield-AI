@@ -3,23 +3,49 @@
 {% block title %}CivicShield AI — Smart Crime Reporting & Complaint Management System{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="py-5 bg-white border-bottom">
-    <div class="container py-lg-4">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-7">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill bg-light border text-primary small fw-semibold">
-                    <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 20px; width: 20px; object-fit: contain;">
-                    <span>CivicShield AI — Citizen Safety & Grievance Portal</span>
+<!-- Hero Section (Approved 3-Part Visual Composition) -->
+<section class="hero-lavender py-5">
+    <div class="container container-civic py-lg-3">
+        <div class="row align-items-center g-4">
+
+            <!-- Left/Center-Left: JAO AI Illustrated Character -->
+            <div class="col-lg-3 col-md-5 order-2 order-lg-1">
+                <div class="hero-jao-stage p-2">
+                    <span class="jao-speech-bubble">
+                        <i class="fas fa-sparkles me-1"></i> Meet JAO AI
+                    </span>
+                    <img src="{{ url_for('static', filename='images/jao-ai-hero.png') }}"
+                         alt="JAO AI — Justice Assistance Officer"
+                         class="hero-jao-img">
+                    <div class="small fw-semibold text-indigo mt-2">
+                        Your virtual complaint assistance guide.
+                    </div>
+                    <div class="jao-capability-pills">
+                        <span class="jao-cap-pill">File a Complaint</span>
+                        <span class="jao-cap-pill">Track Your Case</span>
+                        <span class="jao-cap-pill">Get Guidance</span>
+                        <span class="jao-cap-pill">Tamil &amp; English Support</span>
+                    </div>
                 </div>
-                <h1 class="display-5 fw-bold text-dark lh-sm mb-3">
+            </div>
+
+            <!-- Center: Main Headline & CTAs -->
+            <div class="col-lg-5 col-md-7 order-1 order-lg-2">
+                <div class="hero-badge-pill mb-3">
+                    <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 20px; width: 20px; object-fit: contain;">
+                    <span>CivicShield AI — Citizen Safety &amp; Grievance Portal</span>
+                </div>
+
+                <h1 class="hero-headline mb-3">
                     Report Incidents.<br>
                     Track Progress.<br>
-                    <span class="text-primary">Stay Informed.</span>
+                    <span class="text-royal">Stay Informed.</span>
                 </h1>
-                <p class="lead text-muted mb-4 fs-6" style="max-width: 600px;">
-                    CivicShield AI provides citizens with a transparent, guided, and secure channel to submit crime complaints, upload supporting evidence, and track verified investigation progress in real time.
+
+                <p class="text-muted mb-4" style="font-size: 0.98rem; line-height: 1.65;">
+                    CivicShield AI helps citizens report incidents, submit supporting evidence, and track complaint progress through a simple and secure online platform with guided help from <strong>JAO AI (Justice Assistance Officer)</strong>.
                 </p>
+
                 <div class="d-flex flex-wrap gap-3">
                     {% if current_user.is_authenticated %}
                         {% if current_user.is_admin_user %}
@@ -32,7 +58,7 @@
                             </a>
                         {% else %}
                             <a href="{{ url_for('user.submit_report') }}" class="btn btn-civic-primary btn-lg px-4">
-                                <i class="fas fa-plus-circle me-2"></i>File an Incident
+                                <i class="fas fa-plus-circle me-2"></i>Report an Incident
                             </a>
                             <a href="{{ url_for('user.dashboard') }}" class="btn btn-civic-secondary btn-lg px-4">
                                 <i class="fas fa-table-columns me-2"></i>My Dashboard
@@ -47,40 +73,28 @@
                         </a>
                     {% endif %}
                 </div>
-
-                <div class="row g-3 mt-4 pt-3 border-top text-muted small">
-                    <div class="col-sm-4 d-flex align-items-center gap-2">
-                        <i class="fas fa-lock text-primary"></i>
-                        <span>Protected Evidence Storage</span>
-                    </div>
-                    <div class="col-sm-4 d-flex align-items-center gap-2">
-                        <i class="fas fa-qrcode text-primary"></i>
-                        <span>Verifiable Case Dockets</span>
-                    </div>
-                    <div class="col-sm-4 d-flex align-items-center gap-2">
-                        <i class="fas fa-language text-primary"></i>
-                        <span>English & தமிழ் Support</span>
-                    </div>
-                </div>
             </div>
 
-            <!-- Quick Status Tracker Card -->
-            <div class="col-lg-5">
-                <div class="card card-civic p-4 shadow-sm border">
+            <!-- Right: Quick Docket Tracker Card -->
+            <div class="col-lg-4 order-3">
+                <div class="card card-civic p-4 shadow-md border">
                     <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                        <h5 class="fw-bold mb-0 text-dark">
-                            <i class="fas fa-magnifying-glass-chart text-primary me-2"></i>Quick Docket Tracker
+                        <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1.05rem;">
+                            <i class="fas fa-magnifying-glass text-royal"></i>
+                            <span>Quick Docket Tracker</span>
                         </h5>
-                        <span class="badge bg-light text-secondary border">Citizen Lookup</span>
+                        <span class="badge bg-indigo-light text-indigo rounded-pill">Citizen Lookup</span>
                     </div>
+
                     <p class="small text-muted mb-3">
-                        Enter your complaint reference number (e.g., <code>CS-2026-XXXXXX</code> or <code>FIR/2026/...</code>) to check immediate status and officer assignment.
+                        Enter your complaint reference number (e.g., <code>CS-2026-XXXXXX</code>) to view milestone status. Full docket details require account sign-in.
                     </p>
+
                     <form action="{{ url_for('user.track_report') }}" method="GET">
                         <div class="mb-3">
                             <label for="complaint_number" class="form-label small fw-semibold">Complaint Reference Number</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-hashtag"></i></span>
+                                <span class="input-group-text bg-lavender-soft text-indigo border-end-0"><i class="fas fa-hashtag"></i></span>
                                 <input type="text" class="form-control border-start-0" id="complaint_number" name="complaint_number" placeholder="e.g. CS-2026-359867" required>
                             </div>
                         </div>
@@ -89,13 +103,50 @@
                         </button>
                     </form>
 
-                    <div class="mt-4 pt-3 border-top">
-                        <div class="d-flex align-items-center justify-content-between text-muted small">
-                            <span>Need guidance on filing?</span>
-                            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none btn-open-assistant">
-                                Ask Help Desk <i class="fas fa-chevron-right ms-1"></i>
-                            </button>
-                        </div>
+                    <div class="mt-3 pt-3 border-top d-flex align-items-center justify-content-between small">
+                        <span class="text-muted">Need guidance on filing?</span>
+                        <button type="button" class="btn btn-sm btn-link p-0 fw-semibold text-royal text-decoration-none btn-open-assistant">
+                            Ask JAO AI <i class="fas fa-chevron-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Below Hero: Horizontal Feature Strip -->
+        <div class="feature-strip-bar mt-5">
+            <div class="row g-3 text-center text-md-start align-items-center">
+                <div class="col-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                        <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <span class="small fw-semibold text-dark">Protected Evidence Storage</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                        <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+                            <i class="fas fa-timeline"></i>
+                        </span>
+                        <span class="small fw-semibold text-dark">Complaint Tracking</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                        <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+                            <i class="fas fa-language"></i>
+                        </span>
+                        <span class="small fw-semibold text-dark">English &amp; தமிழ் Support</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                        <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+                            <i class="fas fa-shield-halved"></i>
+                        </span>
+                        <span class="small fw-semibold text-dark">Secure Complaint Management</span>
                     </div>
                 </div>
             </div>
@@ -103,53 +154,125 @@
     </div>
 </section>
 
-<!-- Three Core Features -->
-<section class="py-5">
-    <div class="container py-lg-3">
+<!-- How CivicShield AI Works (4-Step Process Section) -->
+<section id="how-it-works" class="py-5 bg-white border-bottom">
+    <div class="container container-civic py-lg-2">
+        <div class="text-center mb-5" style="max-width: 680px; margin: 0 auto;">
+            <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-bold mb-2">
+                <i class="fas fa-gear me-1"></i> HOW IT WORKS
+            </span>
+            <h2 class="fw-bold text-dark mt-1" style="font-size: clamp(1.6rem, 2.5vw, 2rem);">A Simple and Transparent Process</h2>
+            <p class="text-muted small mb-0">Clear citizen reporting, administrative officer assignment, and transparent case updates from filing to review.</p>
+        </div>
+
+        <div class="row g-3 align-items-stretch">
+            <!-- Step 01 -->
+            <div class="col-lg col-sm-6">
+                <div class="step-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="step-number-pill">01</span>
+                        <span class="rounded-3 bg-indigo-light text-indigo p-2"><i class="fas fa-user-plus"></i></span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Register / Login</h6>
+                    <p class="text-muted small mb-0">Create an account and access the citizen portal.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <!-- Step 02 -->
+            <div class="col-lg col-sm-6">
+                <div class="step-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="step-number-pill">02</span>
+                        <span class="rounded-3 bg-indigo-light text-indigo p-2"><i class="fas fa-file-circle-plus"></i></span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Report Incident</h6>
+                    <p class="text-muted small mb-0">Provide incident details, choose a station, and upload evidence.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <!-- Step 03 -->
+            <div class="col-lg col-sm-6">
+                <div class="step-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="step-number-pill">03</span>
+                        <span class="rounded-3 bg-indigo-light text-indigo p-2"><i class="fas fa-user-shield"></i></span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Review &amp; Investigation</h6>
+                    <p class="text-muted small mb-0">The authorized administrator reviews the complaint and assigns an officer.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <!-- Step 04 -->
+            <div class="col-lg col-sm-6">
+                <div class="step-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="step-number-pill">04</span>
+                        <span class="rounded-3 bg-indigo-light text-indigo p-2"><i class="fas fa-magnifying-glass-chart"></i></span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Track Progress</h6>
+                    <p class="text-muted small mb-0">Follow complaint updates and view the latest status.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Platform Capabilities -->
+<section class="py-5 bg-lavender-soft">
+    <div class="container container-civic py-lg-2">
         <div class="text-center mb-5" style="max-width: 650px; margin: 0 auto;">
-            <h6 class="text-uppercase text-primary fw-bold small tracking-wider mb-2">Platform Capabilities</h6>
-            <h2 class="fw-bold text-dark">Designed for Transparency & Speed</h2>
-            <p class="text-muted small">
+            <span class="badge bg-white text-indigo border px-3 py-2 rounded-pill fw-bold mb-2">PLATFORM CAPABILITIES</span>
+            <h2 class="fw-bold text-dark" style="font-size: clamp(1.55rem, 2.5vw, 1.95rem);">Designed for Transparency &amp; Speed</h2>
+            <p class="text-muted small mb-0">
                 Every component is engineered to make public grievance intake structured, dependable, and simple for citizens and officers alike.
             </p>
         </div>
 
         <div class="row g-4">
-            <!-- Feature 1 -->
             <div class="col-md-4">
                 <div class="card card-civic h-100 p-4">
-                    <div class="rounded-3 bg-light p-3 d-inline-flex align-items-center justify-content-center text-primary mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
+                    <div class="rounded-3 bg-indigo-light p-3 d-inline-flex align-items-center justify-content-center text-royal mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
                         <i class="fas fa-file-shield"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Secure Reporting</h5>
+                    <h5 class="fw-bold mb-2">Guided Secure Reporting</h5>
                     <p class="text-muted small mb-0">
-                        Guided 4-step wizard with real-time category assistance, location geotagging, and encrypted multi-file evidence upload. Routine account registration does not require sensitive identity documents like Aadhaar.
+                        4-step intake wizard with real-time NLP category assistance, station officer directories, and isolated multi-file evidence storage. No Aadhaar required for routine registration.
                     </p>
                 </div>
             </div>
 
-            <!-- Feature 2 -->
             <div class="col-md-4">
                 <div class="card card-civic h-100 p-4">
-                    <div class="rounded-3 bg-light p-3 d-inline-flex align-items-center justify-content-center text-teal mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
+                    <div class="rounded-3 bg-indigo-light p-3 d-inline-flex align-items-center justify-content-center text-indigo mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
                         <i class="fas fa-timeline"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Complaint Tracking</h5>
+                    <h5 class="fw-bold mb-2">Verifiable Case Timeline</h5>
                     <p class="text-muted small mb-0">
-                        Verifiable timeline tracking from initial verification, officer assignment, and evidence collection to resolution. Complainants receive in-app notifications on every genuine investigation update.
+                        Transparent milestone tracking from submission, station review, and officer assignment to evidence collection and case updates with instant in-app notifications.
                     </p>
                 </div>
             </div>
 
-            <!-- Feature 3 -->
             <div class="col-md-4">
                 <div class="card card-civic h-100 p-4">
-                    <div class="rounded-3 bg-light p-3 d-inline-flex align-items-center justify-content-center text-primary mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
+                    <div class="rounded-3 bg-indigo-light p-3 d-inline-flex align-items-center justify-content-center text-royal mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
                         <i class="fas fa-hands-holding-child"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Citizen Support</h5>
+                    <h5 class="fw-bold mb-2">Bilingual JAO AI Guide</h5>
                     <p class="text-muted small mb-0">
-                        Discreet AI assistance available in English and Tamil (தமிழ்). Instant guidance on selecting proper categories, uploading qualifying evidence, and understanding statutory legal procedures.
+                        Meet JAO AI — our friendly virtual Justice Assistance Officer offering structured guidance in English and Tamil (தமிழ்) on filing, evidence rules, and tracking.
                     </p>
                 </div>
             </div>
@@ -157,69 +280,29 @@
     </div>
 </section>
 
-<!-- How It Works Section -->
-<section class="py-5 bg-white border-top border-bottom">
-    <div class="container py-lg-3">
-        <div class="text-center mb-5" style="max-width: 650px; margin: 0 auto;">
-            <h6 class="text-uppercase text-primary fw-bold small mb-2">Structured Process</h6>
-            <h2 class="fw-bold text-dark">How CivicShield AI Works</h2>
-            <p class="text-muted small">From incident filing to final case docket closure in four clear steps.</p>
-        </div>
-
-        <div class="row g-4 text-center">
-            <div class="col-lg-3 col-sm-6">
-                <div class="p-3">
-                    <div class="wizard-step-circle bg-primary text-white border-0 fs-5 mb-3" style="width: 50px; height: 50px; margin: 0 auto;">1</div>
-                    <h6 class="fw-bold mb-1">Create Account</h6>
-                    <p class="text-muted small">Sign up with basic contact information. No Aadhaar required.</p>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6">
-                <div class="p-3">
-                    <div class="wizard-step-circle bg-primary text-white border-0 fs-5 mb-3" style="width: 50px; height: 50px; margin: 0 auto;">2</div>
-                    <h6 class="fw-bold mb-1">Guided Incident Filing</h6>
-                    <p class="text-muted small">Describe what happened. Receive category assistance and attach proof.</p>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6">
-                <div class="p-3">
-                    <div class="wizard-step-circle bg-primary text-white border-0 fs-5 mb-3" style="width: 50px; height: 50px; margin: 0 auto;">3</div>
-                    <h6 class="fw-bold mb-1">Station & Officer Review</h6>
-                    <p class="text-muted small">Assigned police station reviews details and designates an investigating officer.</p>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6">
-                <div class="p-3">
-                    <div class="wizard-step-circle bg-primary text-white border-0 fs-5 mb-3" style="width: 50px; height: 50px; margin: 0 auto;">4</div>
-                    <h6 class="fw-bold mb-1">Track & Conclude</h6>
-                    <p class="text-muted small">Monitor status timeline online and download the completed case docket dossier.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Important Privacy & Statutory Notice -->
-<section class="py-5">
-    <div class="container">
-        <div class="card card-civic border-primary border-opacity-25 bg-light p-4">
+<!-- Important Privacy & Educational Notice -->
+<section class="py-4 bg-lavender-soft">
+    <div class="container container-civic">
+        <div class="card card-civic border p-4" style="border-left: 4px solid var(--deep-indigo) !important;">
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
                     <div class="d-flex align-items-start gap-3">
-                        <i class="fas fa-circle-exclamation text-primary fs-3 mt-1"></i>
+                        <span class="rounded-circle bg-indigo-light text-indigo p-2 d-inline-flex align-items-center justify-content-center mt-1" style="width: 42px; height: 42px; flex-shrink: 0;">
+                            <i class="fas fa-circle-info fs-5"></i>
+                        </span>
                         <div>
-                            <h5 class="fw-bold text-dark mb-1">Important Legal & Privacy Notice</h5>
+                            <h5 class="fw-bold text-dark mb-1">Important Educational &amp; Privacy Notice</h5>
                             <p class="small text-muted mb-2">
-                                <strong>Demonstration Advisory:</strong> CivicShield AI is a software engineering and academic demonstration web platform. While built with production-grade security, database architecture, and machine learning models, it is not an official law enforcement service.
+                                <strong>Demonstration Advisory:</strong> CivicShield AI is an academic and portfolio demonstration platform showcasing full-stack Flask engineering, RBAC security, and local NLP models. It is not an official government police portal.
                             </p>
                             <p class="small text-muted mb-0">
-                                Filing false or malicious complaints is a punishable statutory offense. For immediate emergency police response or cognizable crimes requiring urgent FIR registration, dial <strong>112</strong> or visit your nearest police station immediately.
+                                For immediate emergency police response or urgent incidents requiring an official FIR, immediately dial <strong>112</strong> or <strong>100</strong> or visit your nearest police station.
                             </p>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="{{ url_for('auth.privacy') }}" class="btn btn-civic-secondary me-2">
+                    <a href="{{ url_for('auth.privacy') }}" class="btn btn-civic-secondary me-2 mb-2 mb-sm-0">
                         <i class="fas fa-shield me-1"></i> Privacy Policy
                     </a>
                     <a href="{{ url_for('auth.help_faq') }}" class="btn btn-civic-primary">
@@ -233,10 +316,10 @@
 
 <!-- FAQ Accordion Section -->
 <section class="py-5 bg-white border-top">
-    <div class="container py-lg-3" style="max-width: 800px;">
-        <div class="text-center mb-5">
-            <h6 class="text-uppercase text-primary fw-bold small mb-2">Frequently Asked Questions</h6>
-            <h2 class="fw-bold text-dark">Common Questions & Guidance</h2>
+    <div class="container container-civic py-lg-2" style="max-width: 820px;">
+        <div class="text-center mb-4">
+            <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-bold mb-2">FREQUENTLY ASKED QUESTIONS</span>
+            <h2 class="fw-bold text-dark">Common Questions &amp; Guidance</h2>
         </div>
 
         <div class="accordion" id="portalFaqAccordion">
@@ -248,7 +331,7 @@
                 </h2>
                 <div id="faqCollapse1" class="accordion-collapse collapse show" aria-labelledby="faqHeading1" data-bs-parent="#portalFaqAccordion">
                     <div class="accordion-body text-muted small">
-                        No. In accordance with data minimization principles, routine account registration on CivicShield AI requires only your full name, email, phone number, and a secure password. High-risk identification numbers like Aadhaar are not required for creating an account.
+                        No. In accordance with data minimization principles, routine citizen registration on CivicShield AI requires only your full name, email, phone number, and a secure password.
                     </div>
                 </div>
             </div>
@@ -261,7 +344,7 @@
                 </h2>
                 <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#portalFaqAccordion">
                     <div class="accordion-body text-muted small">
-                        CivicShield AI uses a trained Python scikit-learn NLP pipeline (TF-IDF vectorizer + Logistic Regression) that analyzes your incident description and suggests the most probable category (e.g. Cyber Crime for online phishing, Burglary for house break-ins). Suggestions are non-binding and you can freely change or override them before submitting.
+                        CivicShield AI uses a local Python scikit-learn NLP pipeline (TF-IDF vectorizer + calibrated Linear SVC) to suggest the most applicable crime category while you type. Suggestions are optional and you can freely change them before submitting.
                     </div>
                 </div>
             </div>
@@ -274,7 +357,7 @@
                 </h2>
                 <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#portalFaqAccordion">
                     <div class="accordion-body text-muted small">
-                        You can attach multiple photos (JPG, PNG, WEBP) and PDF documents up to 16 MB each. Files are stored in protected server storage accessible only to you and authorized investigating officers.
+                        You can attach multiple photos (JPG, PNG, WEBP) and PDF documents up to 16 MB each. Files are stored in protected server storage accessible only to you, the assigned officer, and authorized administrators.
                     </div>
                 </div>
             </div>
@@ -287,7 +370,7 @@
                 </h2>
                 <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#portalFaqAccordion">
                     <div class="accordion-body text-muted small">
-                        No. The reference number (e.g. <code>CS-2026-XXXXXX</code>) is an internal intake docket tracking number. A statutory First Information Report (FIR) under Section 154 CrPC is a formal legal instrument registered by designated police authorities. In urgent emergencies, contact 112 immediately.
+                        No. The reference number (e.g., <code>CS-2026-XXXXXX</code>) is a platform tracking docket. An official First Information Report (FIR) is registered by designated police authorities. In urgent emergencies, contact <strong>112</strong> immediately.
                     </div>
                 </div>
             </div>

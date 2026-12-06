@@ -5,20 +5,22 @@
  * - Real-time AI Category Suggestion with debouncing
  * - Multi-file Evidence Upload & Live Previews
  * - Duplicate Click / Form Re-submission Prevention
- * - Bilingual Citizen Assistance Drawer (English & Tamil)
+ * - JAO AI Bilingual Virtual Assistant Widget (English & Tamil)
+ * - Responsive Admin/Officer Sidebar Drawer
  * - Auto-dismissing Alerts & Toast Notifications
  */
 
 document.addEventListener('DOMContentLoaded', function() {
     initAlerts();
+    initPortalSidebar();
     initGuidedWizard();
     initEvidenceUpload();
-    initAssistantDrawer();
+    initJaoAssistant();
     initNotificationPoller();
 });
 
 /* ==========================================================================
-   1. Flash Alerts & Feedback
+   1. Flash Alerts & Portal Sidebar
    ========================================================================== */
 function initAlerts() {
     setTimeout(function() {
@@ -29,7 +31,31 @@ function initAlerts() {
                 bsAlert.close();
             } catch (e) {}
         });
-    }, 6000);
+    }, 6500);
+}
+
+function initPortalSidebar() {
+    const toggleBtn = document.getElementById('btnTogglePortalSidebar');
+    const sidebar = document.getElementById('portalSidebar');
+    const backdrop = document.getElementById('portalSidebarBackdrop');
+
+    if (!sidebar) return;
+
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('show');
+    }
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+            sidebar.classList.toggle('open');
+            if (backdrop) backdrop.classList.toggle('show');
+        });
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', closeSidebar);
+    }
 }
 
 /* ==========================================================================
@@ -42,7 +68,6 @@ function initGuidedWizard() {
     const wizardForm = document.getElementById('complaintWizardForm');
     if (!wizardForm) return;
 
-    // Step navigation buttons
     const btnNext = document.getElementById('btnWizardNext');
     const btnPrev = document.getElementById('btnWizardPrev');
     const btnSubmit = document.getElementById('btnWizardSubmit');
@@ -70,7 +95,6 @@ function initGuidedWizard() {
         });
     }
 
-    // Duplicate submission prevention
     wizardForm.addEventListener('submit', function(e) {
         if (!validateCurrentStep(4)) {
             e.preventDefault();
@@ -82,23 +106,19 @@ function initGuidedWizard() {
         }
     });
 
-    // Real-time AI Category Classification
     initRealtimeCategoryClassification();
 }
 
 function updateWizardUI() {
-    // Hide all step panes
     document.querySelectorAll('.wizard-pane').forEach(function(pane) {
         pane.classList.add('d-none');
     });
 
-    // Show current pane
     const activePane = document.getElementById('wizardStep' + currentStep);
     if (activePane) {
         activePane.classList.remove('d-none');
     }
 
-    // Update progress circles
     for (let i = 1; i <= totalSteps; i++) {
         const stepCircle = document.getElementById('stepIndicator' + i);
         if (stepCircle) {
@@ -111,22 +131,15 @@ function updateWizardUI() {
         }
     }
 
-    // Update button states
     const btnPrev = document.getElementById('btnWizardPrev');
     const btnNext = document.getElementById('btnWizardNext');
     const btnSubmit = document.getElementById('btnWizardSubmit');
 
-    if (btnPrev) {
-        btnPrev.style.display = currentStep > 1 ? 'inline-block' : 'none';
-    }
-    if (btnNext) {
-        btnNext.style.display = currentStep < totalSteps ? 'inline-block' : 'none';
-    }
-    if (btnSubmit) {
-        btnSubmit.style.display = currentStep === totalSteps ? 'inline-block' : 'none';
-    }
+    if (btnPrev) btnPrev.style.display = currentStep > 1 ? 'inline-block' : 'none';
+    if (btnNext) btnNext.style.display = currentStep < totalSteps ? 'inline-block' : 'none';
+    if (btnSubmit) btnSubmit.style.display = currentStep === totalSteps ? 'inline-block' : 'none';
 
-    window.scrollTo({ top: 120, behavior: 'smooth' });
+    window.scrollTo({ top: 100, behavior: 'smooth' });
 }
 
 function validateCurrentStep(step) {
@@ -134,7 +147,6 @@ function validateCurrentStep(step) {
     const currentPane = document.getElementById('wizardStep' + step);
     if (!currentPane) return true;
 
-    // Validate required fields in the step
     const inputs = currentPane.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(function(input) {
         if (!input.value || !input.value.trim()) {
@@ -242,7 +254,17 @@ function initRealtimeCategoryClassification() {
                 if (data.success && data.category && data.category !== 'Other') {
                     suggestionBox.classList.remove('d-none');
                     if (suggestionText) {
-                        suggestionText.innerHTML = `Suggested: <strong>${data.category}</strong> <span class="badge-ml ms-1">${data.confidence}% match</span>`;
+                        suggestionText.innerHTML = '';
+                        const label = document.createElement('span');
+                        label.textContent = 'Suggested Category: ';
+                        const strong = document.createElement('strong');
+                        strong.textContent = data.category;
+                        const badge = document.createElement('span');
+                        badge.className = 'badge-ml ms-2';
+                        badge.textContent = `${data.confidence}% match`;
+                        suggestionText.appendChild(label);
+                        suggestionText.appendChild(strong);
+                        suggestionText.appendChild(badge);
                     }
                     if (btnApplySuggestion) {
                         btnApplySuggestion.onclick = function() {
@@ -304,29 +326,41 @@ function renderEvidencePreviews(files) {
     if (!previewGrid) return;
     previewGrid.innerHTML = '';
 
-    Array.from(files).forEach((file, index) => {
+    Array.from(files).forEach((file) => {
         const card = document.createElement('div');
         card.className = 'preview-card';
 
         const sizeKb = Math.round(file.size / 1024);
         const nameShort = file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name;
 
+        const nameEl = document.createElement('div');
+        nameEl.className = 'small text-truncate fw-medium';
+        nameEl.title = file.name;
+        nameEl.textContent = nameShort;
+
+        const sizeEl = document.createElement('div');
+        sizeEl.className = 'text-muted';
+        sizeEl.style.fontSize = '0.75rem';
+        sizeEl.textContent = `${sizeKb} KB`;
+
         if (file.type.startsWith('image/')) {
             const reader = new FileReader();
             reader.onload = function(e) {
-                card.innerHTML = `
-                    <img src="${e.target.result}" alt="Preview">
-                    <div class="small text-truncate" title="${file.name}">${nameShort}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">${sizeKb} KB</div>
-                `;
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Preview';
+                card.appendChild(img);
+                card.appendChild(nameEl);
+                card.appendChild(sizeEl);
             };
             reader.readAsDataURL(file);
         } else {
-            card.innerHTML = `
-                <div class="file-icon"><i class="fas fa-file-pdf text-danger"></i></div>
-                <div class="small text-truncate" title="${file.name}">${nameShort}</div>
-                <div class="text-muted" style="font-size: 0.75rem;">${sizeKb} KB</div>
-            `;
+            const iconBox = document.createElement('div');
+            iconBox.className = 'file-icon';
+            iconBox.innerHTML = '<i class="fas fa-file-pdf text-danger"></i>';
+            card.appendChild(iconBox);
+            card.appendChild(nameEl);
+            card.appendChild(sizeEl);
         }
 
         previewGrid.appendChild(card);
@@ -334,133 +368,245 @@ function renderEvidencePreviews(files) {
 }
 
 /* ==========================================================================
-   5. Bilingual Citizen Assistance Drawer (English & Tamil)
+   5. JAO AI Bilingual Virtual Assistant Widget (English & Tamil)
    ========================================================================== */
-let currentAssistantLang = 'en';
+let currentJaoLang = 'en';
+const JAO_STORAGE_KEY = 'civicshield_jao_session_history';
 
-function initAssistantDrawer() {
-    const btnOpen = document.querySelectorAll('.btn-open-assistant');
-    const btnClose = document.getElementById('btnCloseAssistant');
-    const drawer = document.getElementById('assistantDrawer');
-    const backdrop = document.getElementById('assistantBackdrop');
+function initJaoAssistant() {
+    const panel = document.getElementById('jaoChatPanel');
+    if (!panel) return;
+
+    const btnOpenList = document.querySelectorAll('.btn-open-assistant');
+    const btnClose = document.getElementById('btnCloseJao');
+    const btnMinimize = document.getElementById('btnMinimizeJao');
     const langBtnEn = document.getElementById('btnLangEn');
     const langBtnTa = document.getElementById('btnLangTa');
-    const queryInput = document.getElementById('assistantQueryInput');
-    const btnSend = document.getElementById('btnSendAssistantQuery');
+    const navLangButtons = document.querySelectorAll('.btn-nav-lang');
+    const queryInput = document.getElementById('jaoQueryInput');
+    const btnSend = document.getElementById('btnSendJaoQuery');
+    const suggestionsContainer = document.getElementById('jaoSuggestions');
 
-    if (!drawer) return;
-
-    btnOpen.forEach(btn => {
+    btnOpenList.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            openAssistantDrawer();
+            toggleJaoPanel(true);
         });
     });
 
-    if (btnClose) btnClose.addEventListener('click', closeAssistantDrawer);
-    if (backdrop) backdrop.addEventListener('click', closeAssistantDrawer);
+    if (btnClose) btnClose.addEventListener('click', () => toggleJaoPanel(false));
+    if (btnMinimize) btnMinimize.addEventListener('click', () => toggleJaoPanel(false));
 
-    if (langBtnEn) {
-        langBtnEn.addEventListener('click', () => {
-            setAssistantLanguage('en');
+    if (langBtnEn) langBtnEn.addEventListener('click', () => setJaoLanguage('en'));
+    if (langBtnTa) langBtnTa.addEventListener('click', () => setJaoLanguage('ta'));
+
+    navLangButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const lang = btn.getAttribute('data-lang') || 'en';
+            setJaoLanguage(lang);
         });
-    }
+    });
 
-    if (langBtnTa) {
-        langBtnTa.addEventListener('click', () => {
-            setAssistantLanguage('ta');
+    if (suggestionsContainer) {
+        suggestionsContainer.addEventListener('click', (e) => {
+            const chip = e.target.closest('.jao-chip-btn');
+            if (!chip) return;
+            const q = chip.getAttribute('data-query') || chip.textContent;
+            const chipLang = chip.getAttribute('data-lang');
+            if (chipLang) {
+                setJaoLanguage(chipLang);
+            }
+            submitJaoQuery(q);
         });
     }
 
     if (btnSend && queryInput) {
         btnSend.addEventListener('click', () => {
-            submitAssistantQuery(queryInput.value);
+            submitJaoQuery(queryInput.value);
         });
-        queryInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                submitAssistantQuery(queryInput.value);
+        queryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitJaoQuery(queryInput.value);
             }
         });
     }
 
-    // Load suggested questions initially
-    loadSuggestedQuestions('en');
+    restoreJaoHistory();
+    checkJaoServiceAvailability();
 }
 
-function openAssistantDrawer() {
-    const drawer = document.getElementById('assistantDrawer');
-    const backdrop = document.getElementById('assistantBackdrop');
-    if (drawer) drawer.classList.add('open');
-    if (backdrop) backdrop.classList.add('show');
+function toggleJaoPanel(open) {
+    const panel = document.getElementById('jaoChatPanel');
+    if (!panel) return;
+    if (open) {
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        const input = document.getElementById('jaoQueryInput');
+        if (input) setTimeout(() => input.focus(), 180);
+    } else {
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+    }
 }
 
-function closeAssistantDrawer() {
-    const drawer = document.getElementById('assistantDrawer');
-    const backdrop = document.getElementById('assistantBackdrop');
-    if (drawer) drawer.classList.remove('open');
-    if (backdrop) backdrop.classList.remove('show');
-}
-
-function setAssistantLanguage(lang) {
-    currentAssistantLang = lang;
+function setJaoLanguage(lang) {
+    currentJaoLang = lang === 'ta' ? 'ta' : 'en';
     const btnEn = document.getElementById('btnLangEn');
     const btnTa = document.getElementById('btnLangTa');
-    const queryInput = document.getElementById('assistantQueryInput');
+    const queryInput = document.getElementById('jaoQueryInput');
 
     if (btnEn && btnTa) {
-        if (lang === 'ta') {
-            btnTa.classList.add('active');
-            btnEn.classList.remove('active');
-            if (queryInput) queryInput.placeholder = "உங்கள் கேள்வியை இங்கு தட்டச்சு செய்யவும்...";
-        } else {
-            btnEn.classList.add('active');
-            btnTa.classList.remove('active');
-            if (queryInput) queryInput.placeholder = "Type your question here...";
-        }
+        btnEn.classList.toggle('active', currentJaoLang === 'en');
+        btnTa.classList.toggle('active', currentJaoLang === 'ta');
     }
-    loadSuggestedQuestions(lang);
+
+    document.querySelectorAll('.btn-nav-lang').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === currentJaoLang);
+    });
+
+    if (queryInput) {
+        queryInput.placeholder = currentJaoLang === 'ta'
+            ? 'உங்கள் கேள்வியை இங்கே கேளுங்கள்...'
+            : 'Ask your question...';
+    }
 }
 
-function loadSuggestedQuestions(lang) {
-    const container = document.getElementById('assistantSuggestions');
-    if (!container) return;
+function checkJaoServiceAvailability() {
+    const dot = document.getElementById('jaoOnlineDot');
+    if (!dot || window.location.protocol === 'file:') return;
 
-    fetch(`/api/ai/suggested-questions?lang=${lang}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.success && data.questions) {
-                container.innerHTML = '';
-                data.questions.slice(0, 5).forEach(item => {
-                    const chip = document.createElement('button');
-                    chip.type = 'button';
-                    chip.className = 'btn btn-sm btn-outline-secondary text-start me-1 mb-2 text-truncate';
-                    chip.style.maxWidth = '100%';
-                    chip.style.fontSize = '0.785rem';
-                    chip.style.borderRadius = '9999px';
-                    chip.textContent = item.question;
-                    chip.onclick = () => submitAssistantQuery(item.question);
-                    container.appendChild(chip);
-                });
-            }
+    fetch('/api/ai/suggested-questions?lang=en')
+        .then(res => {
+            if (!res.ok) throw new Error('Service unavailable');
+            return res.json();
         })
-        .catch(() => {});
+        .then(data => {
+            dot.classList.toggle('d-none', !data.success);
+        })
+        .catch(() => {
+            dot.classList.add('d-none');
+        });
 }
 
-function submitAssistantQuery(query) {
-    if (!query || !query.trim()) return;
+function appendJaoMessage(role, payload, persist = true) {
+    const msgContainer = document.getElementById('jaoMessages');
+    const chatBody = document.getElementById('jaoChatBody');
+    if (!msgContainer) return;
 
-    const queryInput = document.getElementById('assistantQueryInput');
-    const answerContainer = document.getElementById('assistantAnswerArea');
-    if (!answerContainer) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'jao-msg-row';
 
+    if (role === 'user') {
+        const bubble = document.createElement('div');
+        bubble.className = 'jao-msg-user';
+        bubble.textContent = payload.text || '';
+        wrapper.appendChild(bubble);
+    } else if (role === 'bot') {
+        const card = document.createElement('div');
+        card.className = 'jao-msg-bot';
+
+        const header = document.createElement('div');
+        header.className = 'd-flex align-items-center justify-content-between mb-1';
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-indigo-light text-indigo';
+        badge.style.fontSize = '0.68rem';
+        badge.textContent = payload.category || 'JAO AI Guide';
+        const tag = document.createElement('span');
+        tag.className = 'text-muted';
+        tag.style.fontSize = '0.68rem';
+        tag.textContent = 'JAO AI';
+        header.appendChild(badge);
+        header.appendChild(tag);
+        card.appendChild(header);
+
+        const ans = document.createElement('p');
+        ans.className = 'mb-2 lh-sm';
+        ans.textContent = payload.answer || '';
+        card.appendChild(ans);
+
+        if (Array.isArray(payload.steps) && payload.steps.length > 0) {
+            const ol = document.createElement('ol');
+            ol.className = 'ps-3 mb-2 text-secondary';
+            ol.style.fontSize = '0.8rem';
+            payload.steps.forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'mb-1';
+                li.textContent = s;
+                ol.appendChild(li);
+            });
+            card.appendChild(ol);
+        }
+
+        const note = document.createElement('div');
+        note.className = 'pt-1 border-top text-muted';
+        note.style.fontSize = '0.68rem';
+        note.textContent = 'Virtual assistance guide. For emergencies, dial 112.';
+        card.appendChild(note);
+
+        wrapper.appendChild(card);
+    } else if (role === 'error') {
+        const errCard = document.createElement('div');
+        errCard.className = 'jao-msg-bot border-danger-subtle';
+        const txt = document.createElement('div');
+        txt.className = 'text-danger small mb-2';
+        txt.textContent = payload.message || 'Unable to reach JAO AI assistance service right now.';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn btn-sm btn-civic-secondary py-1 px-2';
+        retryBtn.textContent = 'Retry';
+        retryBtn.onclick = () => {
+            wrapper.remove();
+            submitJaoQuery(payload.retryQuery);
+        };
+        errCard.appendChild(txt);
+        errCard.appendChild(retryBtn);
+        wrapper.appendChild(errCard);
+    }
+
+    msgContainer.appendChild(wrapper);
+    if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+
+    if (persist && (role === 'user' || role === 'bot')) {
+        try {
+            const existing = JSON.parse(sessionStorage.getItem(JAO_STORAGE_KEY) || '[]');
+            existing.push({ role, payload });
+            sessionStorage.setItem(JAO_STORAGE_KEY, JSON.stringify(existing.slice(-20)));
+        } catch (e) {}
+    }
+}
+
+function restoreJaoHistory() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(JAO_STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) {
+            saved.forEach(item => appendJaoMessage(item.role, item.payload, false));
+        }
+    } catch (e) {}
+}
+
+function submitJaoQuery(rawQuery) {
+    const query = (rawQuery || '').trim();
+    if (!query) return;
+    if (query.length > 500) {
+        showToast('Please keep your question concise (under 500 characters).', 'warning');
+        return;
+    }
+
+    const queryInput = document.getElementById('jaoQueryInput');
+    const msgContainer = document.getElementById('jaoMessages');
+    const chatBody = document.getElementById('jaoChatBody');
     if (queryInput) queryInput.value = '';
 
-    answerContainer.innerHTML = `
-        <div class="text-center py-4 text-muted">
-            <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-            <div>Consulting CivicShield Knowledge Engine...</div>
-        </div>
-    `;
+    appendJaoMessage('user', { text: query }, true);
+
+    const loaderRow = document.createElement('div');
+    loaderRow.className = 'jao-msg-bot text-muted d-flex align-items-center gap-2';
+    loaderRow.innerHTML = '<span class="spinner-border spinner-border-sm text-primary" role="status"></span><span>JAO AI is preparing your guidance...</span>';
+    if (msgContainer) {
+        msgContainer.appendChild(loaderRow);
+        if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+    }
 
     fetch('/api/ai/help', {
         method: 'POST',
@@ -468,40 +614,27 @@ function submitAssistantQuery(query) {
             'Content-Type': 'application/json',
             'X-CSRFToken': getCsrfToken()
         },
-        body: JSON.stringify({ query: query, lang: currentAssistantLang })
+        body: JSON.stringify({ query: query, lang: currentJaoLang })
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    })
     .then(data => {
-        if (data.success) {
-            let stepsHtml = '';
-            if (data.steps && data.steps.length > 0) {
-                stepsHtml = '<ol class="mt-2 mb-2 ps-3" style="font-size: 0.85rem;">' +
-                    data.steps.map(s => `<li class="mb-1">${s}</li>`).join('') +
-                    '</ol>';
-            }
-
-            answerContainer.innerHTML = `
-                <div class="card card-civic mb-3 border-0 bg-light p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="badge bg-primary text-white" style="font-size: 0.7rem;">${data.category || 'Help Topic'}</span>
-                        <span class="text-muted" style="font-size: 0.7rem;">CivicShield Assistant</span>
-                    </div>
-                    <h6 class="fw-bold mb-2" style="font-size: 0.9rem;">${data.question || query}</h6>
-                    <p class="mb-2" style="font-size: 0.875rem; line-height: 1.5;">${data.answer}</p>
-                    ${stepsHtml}
-                    <div class="mt-2 pt-2 border-top text-muted" style="font-size: 0.725rem;">
-                        <i class="fas fa-info-circle me-1"></i> Demo assistance system. For immediate police emergency, dial 112.
-                    </div>
-                </div>
-            `;
+        loaderRow.remove();
+        if (data && data.success) {
+            appendJaoMessage('bot', {
+                category: data.category,
+                answer: data.answer,
+                steps: data.steps || []
+            }, true);
+        } else {
+            appendJaoMessage('error', { retryQuery: query }, false);
         }
     })
     .catch(() => {
-        answerContainer.innerHTML = `
-            <div class="alert alert-warning" style="font-size: 0.85rem;">
-                Unable to reach assistance service. Please browse our FAQ page or try again.
-            </div>
-        `;
+        loaderRow.remove();
+        appendJaoMessage('error', { retryQuery: query }, false);
     });
 }
 
@@ -510,7 +643,7 @@ function submitAssistantQuery(query) {
    ========================================================================== */
 function initNotificationPoller() {
     const badge = document.getElementById('navbarNotificationBadge');
-    if (!badge) return;
+    if (!badge || window.location.protocol === 'file:') return;
 
     setInterval(function() {
         fetch('/api/notifications/unread-count')
@@ -542,7 +675,7 @@ function showToast(message, type = 'info') {
         container.id = 'toastContainer';
         container.style.position = 'fixed';
         container.style.bottom = '24px';
-        container.style.right = '24px';
+        container.style.left = '24px';
         container.style.zIndex = '99999';
         document.body.appendChild(container);
     }
@@ -550,13 +683,18 @@ function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `alert alert-${type} shadow-lg py-2 px-3 mb-2 d-flex align-items-center justify-content-between`;
     toast.style.minWidth = '280px';
-    toast.style.borderRadius = '8px';
-    toast.innerHTML = `
-        <span>${message}</span>
-        <button type="button" class="btn-close ms-2" style="font-size: 0.75rem;"></button>
-    `;
+    toast.style.borderRadius = '10px';
 
-    toast.querySelector('.btn-close').onclick = () => toast.remove();
+    const span = document.createElement('span');
+    span.textContent = message;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-close ms-2';
+    closeBtn.style.fontSize = '0.75rem';
+    closeBtn.onclick = () => toast.remove();
+
+    toast.appendChild(span);
+    toast.appendChild(closeBtn);
     container.appendChild(toast);
 
     setTimeout(() => {

@@ -3,61 +3,89 @@
 {% block title %}Sign In — CivicShield AI{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-7">
-            <div class="card card-civic p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 52px; width: 52px; object-fit: contain;" class="mb-2">
-                    <h3 class="fw-bold text-dark mb-1">Sign In to CivicShield</h3>
-                    <p class="text-muted small">Access your citizen dashboard, active complaints, or officer case docket.</p>
+<div class="hero-lavender py-5" style="min-height: calc(100vh - 180px);">
+    <div class="container container-civic py-lg-2">
+        <div class="row justify-content-center align-items-center g-4">
+            <!-- Left Desktop Security & JAO Info Panel -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="card card-civic p-4 bg-white border">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{{ url_for('static', filename='images/jao-ai-avatar.png') }}" alt="JAO AI" style="width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--indigo-light);">
+                        <div>
+                            <span class="badge bg-indigo-light text-indigo mb-1">Trusted Portal Access</span>
+                            <h5 class="fw-bold mb-0 text-dark">Welcome to CivicShield AI</h5>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        Sign in to manage incident complaints, upload protected supporting evidence, inspect case milestones, or access authorized station administration tools.
+                    </p>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-3">
+                        <li><i class="fas fa-circle-check text-success me-2"></i>Salted PBKDF2-SHA256 credential hashing</li>
+                        <li><i class="fas fa-circle-check text-success me-2"></i>Role-based portals for Citizens, Officers &amp; Admins</li>
+                        <li><i class="fas fa-circle-check text-success me-2"></i>Bilingual English &amp; தமிழ் guidance via JAO AI</li>
+                    </ul>
+                    <div class="p-3 rounded-3 bg-lavender-soft border small text-muted">
+                        <i class="fas fa-info-circle text-royal me-1"></i>
+                        Need help signing in? <button type="button" class="btn btn-link btn-sm p-0 text-royal fw-semibold text-decoration-none btn-open-assistant">Ask JAO AI</button>
+                    </div>
                 </div>
+            </div>
 
-                <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" novalidate>
-                    {{ form.hidden_tag() }}
-
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Username or Registered Email <span class="text-danger">*</span></label>
-                        {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Enter username or email", required=True, autofocus=True) }}
-                        {% for error in form.username.errors %}
-                            <div class="invalid-feedback">{{ error }}</div>
-                        {% endfor %}
+            <!-- Right Login Form Card -->
+            <div class="col-lg-5 col-md-8">
+                <div class="card card-civic p-4 p-md-5 shadow-md">
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 54px; width: 54px; object-fit: contain;" class="mb-2">
+                        <h3 class="fw-bold text-dark mb-1">Sign In to CivicShield AI</h3>
+                        <p class="text-muted small mb-0">Access your citizen dashboard, active complaints, or officer case docket.</p>
                     </div>
 
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <label for="password" class="form-label mb-0">Password <span class="text-danger">*</span></label>
-                            <a href="{{ url_for('auth.help_faq') }}#password-reset" class="small text-muted text-decoration-none">Need Help?</a>
-                        </div>
-                        <div class="input-group mt-1">
-                            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password", required=True, id="loginPasswordField") }}
-                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginPasswordField', 'togglePassIconLogin')">
-                                <i class="fas fa-eye" id="togglePassIconLogin"></i>
-                            </button>
-                            {% for error in form.password.errors %}
+                    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username or Registered Email <span class="text-danger">*</span></label>
+                            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Enter username or email", required=True, autofocus=True) }}
+                            {% for error in form.username.errors %}
                                 <div class="invalid-feedback">{{ error }}</div>
                             {% endfor %}
                         </div>
-                    </div>
 
-                    <div class="mb-4 form-check">
-                        {{ form.remember_me(class="form-check-input", id="rememberMeCheck") }}
-                        <label class="form-check-label small text-muted" for="rememberMeCheck">Keep me signed in on this device</label>
-                    </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label mb-0">Password <span class="text-danger">*</span></label>
+                                <a href="{{ url_for('auth.help_faq') }}#password-reset" class="small text-royal text-decoration-none">Need Help?</a>
+                            </div>
+                            <div class="input-group mt-1">
+                                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password", required=True, id="loginPasswordField") }}
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginPasswordField', 'togglePassIconLogin')" aria-label="Toggle password visibility">
+                                    <i class="fas fa-eye" id="togglePassIconLogin"></i>
+                                </button>
+                                {% for error in form.password.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
 
-                    <div class="d-grid mb-3">
-                        {{ form.submit(class="btn btn-civic-primary btn-lg") }}
-                    </div>
+                        <div class="mb-4 form-check">
+                            {{ form.remember_me(class="form-check-input", id="rememberMeCheck") }}
+                            <label class="form-check-label small text-muted" for="rememberMeCheck">Keep me signed in on this device</label>
+                        </div>
 
-                    <div class="text-center text-muted small">
-                        Don't have an account yet? <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold">Register here</a>
-                    </div>
-                </form>
+                        <div class="d-grid mb-3">
+                            {{ form.submit(class="btn btn-civic-primary btn-lg") }}
+                        </div>
 
-                <div class="mt-4 pt-3 border-top text-center">
-                    <small class="text-muted">
-                        <i class="fas fa-shield-halved text-secondary me-1"></i> Authorized Roles: Citizen &bull; Police Officer &bull; Administrator
-                    </small>
+                        <div class="text-center text-muted small">
+                            Don't have an account yet? <a href="{{ url_for('auth.register') }}" class="text-royal fw-semibold text-decoration-none">Register here</a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-halved text-indigo me-1"></i> Authorized Roles: Citizen &bull; Police Officer &bull; Administrator
+                        </small>
+                    </div>
                 </div>
             </div>
         </div>

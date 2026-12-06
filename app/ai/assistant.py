@@ -177,6 +177,55 @@ KNOWLEDGE_BASE: List[Dict[str, Any]] = [
                 "அவசர உதவிக்கு: பகுதி காவல் நிலையம் அல்லது 112"
             ]
         }
+    },
+    {
+        "id": "support_contact",
+        "keywords": ["contact", "support team", "helpline", "emergency", "help desk", "phone", "தொடர்பு", "உதவி எண்"],
+        "category": "Support & Helplines",
+        "en": {
+            "question": "How do I contact the support team?",
+            "answer": "For platform demonstration inquiries, check the Help & FAQ section or submit a clarification message through your complaint dashboard. For real emergencies, always contact official statutory helplines immediately: National Emergency (112), Police Control Room (100), Cyber Crime Helpline (1930), or Women Helpline (1091).",
+            "steps": [
+                "112 — National Emergency Response",
+                "100 — Police Control Room",
+                "1930 — National Cyber Crime Helpline",
+                "1091 — Women Safety Helpline"
+            ]
+        },
+        "ta": {
+            "question": "உதவி குழுவை எவ்வாறு தொடர்பு கொள்வது?",
+            "answer": "தளத்தின் செயல்பாடுகள் குறித்த சந்தேகங்களுக்கு 'Help & FAQ' பக்கத்தை பார்க்கவும். அவசர காவல் உதவிக்கு உடனடியாக அதிகாரப்பூர்வ உதவி எண்களை அழைக்கவும்: தேசிய அவசர எண் (112), காவல் கட்டுப்பாட்டு அறை (100), சைபர் குற்ற உதவி எண் (1930), பெண்கள் உதவி எண் (1091).",
+            "steps": [
+                "112 — தேசிய அவசர உதவி எண்",
+                "100 — காவல் கட்டுப்பாட்டு அறை",
+                "1930 — சைபர் குற்ற புகார் எண்",
+                "1091 — பெண்கள் பாதுகாப்பு எண்"
+            ]
+        }
+    },
+    {
+        "id": "tamil_guide",
+        "keywords": ["தமிழில்", "தமிழ்", "tamil", "tamil help", "தமிழில் உதவி"],
+        "category": "Bilingual Guidance",
+        "en": {
+            "question": "How can I use CivicShield AI in Tamil?",
+            "answer": "JAO AI supports both English and Tamil (தமிழ்). Click the 'தமிழ்' toggle button at the top of the JAO AI panel or navigation bar to switch suggested topics and responses into Tamil.",
+            "steps": [
+                "Click the 'தமிழ்' language toggle in the JAO AI header",
+                "Choose any Tamil topic button or type your question in Tamil or English",
+                "Receive structured step-by-step guidance in Tamil"
+            ]
+        },
+        "ta": {
+            "question": "தமிழில் உதவி பெறுவது எப்படி?",
+            "answer": "வணக்கம்! நான் JAO AI (Justice Assistance Officer). மேலே உள்ள 'தமிழ்' பொத்தானை தேர்ந்தெடுத்து உங்கள் கேள்விகளை தமிழில் கேட்கலாம். கணக்கு தொடங்குதல், புகார் அளித்தல், ஆதாரங்கள் பதிவேற்றுதல் மற்றும் புகார் நிலையை கண்காணித்தல் ஆகியவற்றில் நான் உங்களுக்கு வழிகாட்டுவேன்.",
+            "steps": [
+                "புதிய கணக்கு தொடங்க: 'Register' பக்கத்திற்கு செல்லவும்",
+                "புகார் அளிக்க: 'Report Complaint' மூலம் 4 எளிய படிகளை பின்பற்றவும்",
+                "நிலையை அறிய: 'Track Complaint' பக்கத்தில் குறிப்பு எண்ணை உள்ளிடவும்",
+                "அவசர உதவிக்கு: உடனடியாக 112 அல்லது 100-ஐ அழைக்கவும்"
+            ]
+        }
     }
 ]
 

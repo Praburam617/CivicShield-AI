@@ -3,12 +3,12 @@
 {% block title %}Crime Analytics & Reporting Trends — Admin Console{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-lg-4 py-2">
+<div>
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin Console</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Analytics & Trends</li>
+            <li class="breadcrumb-item active" aria-current="page">Analytics &amp; Trends</li>
         </ol>
     </nav>
 
@@ -16,15 +16,18 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold text-dark mb-1">
-                <i class="fas fa-chart-simple text-primary me-2"></i>Crime Analytics & Incident Trends
+                <i class="fas fa-chart-simple text-royal me-2"></i>Crime Analytics &amp; Incident Trends
             </h3>
             <p class="text-muted small mb-0">Empirical distribution of filed dockets, resolution velocity, and geographical trends.</p>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ url_for('admin.export_pdf') }}" class="btn btn-civic-secondary">
-                <i class="fas fa-file-pdf text-danger me-1"></i> Export Analytics Report
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.export_csv') }}" class="btn btn-civic-secondary btn-sm">
+                <i class="fas fa-file-csv text-success me-1"></i> Export CSV
             </a>
-            <a href="{{ url_for('admin.manage_complaints') }}" class="btn btn-civic-primary">
+            <a href="{{ url_for('admin.export_pdf') }}" class="btn btn-civic-secondary btn-sm">
+                <i class="fas fa-file-pdf text-danger me-1"></i> Export PDF Report
+            </a>
+            <a href="{{ url_for('admin.manage_complaints') }}" class="btn btn-civic-primary btn-sm">
                 <i class="fas fa-table me-1"></i> Raw Complaint Data
             </a>
         </div>
@@ -116,19 +119,19 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(monthlyCtx, {
             type: 'bar',
             data: {
-                labels: months.length ? months : ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10'],
+                labels: months.length ? months : ['No Data'],
                 datasets: [
                     {
                         label: 'Total Filed',
-                        data: totals.length ? totals : [3, 4, 6, 2, 5, 8],
-                        backgroundColor: '#2563EB',
-                        borderRadius: 4
+                        data: totals.length ? totals : [0],
+                        backgroundColor: '#155EEF',
+                        borderRadius: 6
                     },
                     {
                         label: 'Resolved',
-                        data: resolved.length ? resolved : [1, 2, 4, 1, 3, 5],
-                        backgroundColor: '#10B981',
-                        borderRadius: 4
+                        data: resolved.length ? resolved : [0],
+                        backgroundColor: '#16A34A',
+                        borderRadius: 6
                     }
                 ]
             },
@@ -136,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, precision: 0 } },
+                    y: { beginAtZero: true, grid: { color: '#F3F2FF' }, ticks: { stepSize: 1, precision: 0 } },
                     x: { grid: { display: false } }
                 }
             }
@@ -152,10 +155,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(statusCtx, {
             type: 'doughnut',
             data: {
-                labels: sLabels.length ? sLabels : ['Pending', 'Under Investigation', 'Resolved', 'Rejected'],
+                labels: sLabels.length ? sLabels : ['No Records'],
                 datasets: [{
-                    data: sData.length ? sData : [3, 4, 2, 1],
-                    backgroundColor: ['#F59E0B', '#2563EB', '#10B981', '#EF4444', '#8B5CF6', '#64748B'],
+                    data: sData.length ? sData : [0],
+                    backgroundColor: ['#F59E0B', '#155EEF', '#16A34A', '#DC2626', '#4338A9', '#667085'],
                     borderWidth: 2,
                     borderColor: '#FFFFFF'
                 }]
@@ -180,12 +183,12 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(catCtx, {
             type: 'bar',
             data: {
-                labels: cLabels.length ? cLabels : ['Theft', 'Cyber Crime', 'Robbery', 'Burglary'],
+                labels: cLabels.length ? cLabels : ['No Categories'],
                 datasets: [{
                     label: 'Reports',
-                    data: cData.length ? cData : [5, 4, 2, 2],
-                    backgroundColor: '#2563EB',
-                    borderRadius: 4
+                    data: cData.length ? cData : [0],
+                    backgroundColor: '#302D88',
+                    borderRadius: 6
                 }]
             },
             options: {
@@ -194,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, precision: 0 } },
+                    x: { beginAtZero: true, grid: { color: '#F3F2FF' }, ticks: { stepSize: 1, precision: 0 } },
                     y: { grid: { display: false } }
                 }
             }
@@ -210,12 +213,12 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(distCtx, {
             type: 'bar',
             data: {
-                labels: dLabels.length ? dLabels : ['Central District', 'Madurai', 'Chennai', 'Coimbatore'],
+                labels: dLabels.length ? dLabels : ['No Districts'],
                 datasets: [{
                     label: 'Reports',
-                    data: dData.length ? dData : [4, 3, 2, 1],
-                    backgroundColor: '#0F766E',
-                    borderRadius: 4
+                    data: dData.length ? dData : [0],
+                    backgroundColor: '#4338A9',
+                    borderRadius: 6
                 }]
             },
             options: {
@@ -223,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, precision: 0 } },
+                    y: { beginAtZero: true, grid: { color: '#F3F2FF' }, ticks: { stepSize: 1, precision: 0 } },
                     x: { grid: { display: false } }
                 }
             }

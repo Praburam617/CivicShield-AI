@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}{{ app_name }}{% endblock %} — {{ app_subtitle }}</title>
-    
+
     <!-- Bootstrap 5 CSS & FontAwesome -->
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
-    
+
     <!-- Chart.js for analytics -->
     <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
 
@@ -17,342 +17,426 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
 
-    <!-- Custom CivicShield AI Design System -->
+    <!-- Unified CivicShield AI Design System -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Top Platform Notice Banner -->
+    {% set is_staff_portal = current_user.is_authenticated and (current_user.is_admin_user or current_user.is_officer) %}
+
+    {% if is_staff_portal %}
+    {# ==================== ADMIN & POLICE OFFICER SIDEBAR SHELL ==================== #}
+    <div id="portalSidebarBackdrop" class="portal-sidebar-backdrop"></div>
+    <div class="portal-shell">
+        <aside id="portalSidebar" class="portal-sidebar" aria-label="Portal Navigation">
+            <a href="{{ url_for('admin.dashboard') if current_user.is_admin_user else url_for('officer.dashboard') }}" class="portal-sidebar-brand">
+                <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI">
+                <div>
+                    <div class="fw-bold fs-6 lh-sm">CivicShield AI</div>
+                    <span class="portal-sidebar-role">
+                        {% if current_user.is_admin_user %}Administrator{% else %}Police Officer{% endif %}
+                    </span>
+                </div>
+            </a>
+
+            <nav class="portal-sidebar-nav">
+                {% if current_user.is_admin_user %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="portal-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                        <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+                    </a>
+                    <a href="{{ url_for('admin.manage_complaints') }}" class="portal-nav-link {% if request.endpoint in ['admin.manage_complaints', 'admin.view_complaint'] %}active{% endif %}">
+                        <i class="fas fa-folder-open"></i><span>All Complaints</span>
+                    </a>
+                    <a href="{{ url_for('admin.manage_officers') }}" class="portal-nav-link {% if request.endpoint in ['admin.manage_officers', 'admin.edit_officer', 'admin.create_officer', 'admin.provision_officer_account'] %}active{% endif %}">
+                        <i class="fas fa-user-shield"></i><span>Officer Management</span>
+                    </a>
+                    <a href="{{ url_for('admin.manage_users') }}" class="portal-nav-link {% if request.endpoint in ['admin.manage_users', 'admin.edit_user'] %}active{% endif %}">
+                        <i class="fas fa-users-gear"></i><span>User Management</span>
+                    </a>
+                    <a href="{{ url_for('admin.analytics') }}" class="portal-nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
+                        <i class="fas fa-chart-pie"></i><span>Analytics</span>
+                    </a>
+                    <a href="{{ url_for('admin.export_pdf') }}" class="portal-nav-link">
+                        <i class="fas fa-file-pdf"></i><span>Reports (PDF)</span>
+                    </a>
+                    <a href="{{ url_for('admin.audit_logs') }}" class="portal-nav-link {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}">
+                        <i class="fas fa-shield-halved"></i><span>Audit Logs</span>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('officer.dashboard') }}" class="portal-nav-link {% if request.endpoint == 'officer.dashboard' %}active{% endif %}">
+                        <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+                    </a>
+                    <a href="{{ url_for('officer.assigned_cases') }}" class="portal-nav-link {% if request.endpoint in ['officer.assigned_cases', 'officer.view_case'] and request.args.get('status') != 'Under Investigation' %}active{% endif %}">
+                        <i class="fas fa-briefcase"></i><span>Assigned Cases</span>
+                    </a>
+                    <a href="{{ url_for('officer.assigned_cases', status='Under Investigation') }}" class="portal-nav-link {% if request.endpoint == 'officer.assigned_cases' and request.args.get('status') == 'Under Investigation' %}active{% endif %}">
+                        <i class="fas fa-pen-to-square"></i><span>Case Updates</span>
+                    </a>
+                {% endif %}
+
+                <hr class="border-light opacity-25 my-2">
+
+                <a href="{{ url_for('user.notifications') }}" class="portal-nav-link {% if request.endpoint == 'user.notifications' %}active{% endif %}">
+                    <i class="fas fa-bell"></i>
+                    <span class="flex-grow-1">Notifications</span>
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('user.profile') }}" class="portal-nav-link {% if request.endpoint == 'user.profile' %}active{% endif %}">
+                    <i class="fas fa-user"></i><span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="portal-sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="portal-nav-link" style="background: rgba(220, 38, 38, 0.24); color: #FFFFFF; border: 1px solid rgba(254, 202, 202, 0.25);">
+                    <i class="fas fa-arrow-right-from-bracket"></i>
+                    <span>{% if current_user.is_admin_user %}Sign Out{% else %}Logout{% endif %}</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="portal-main">
+            <header class="portal-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" id="btnTogglePortalSidebar" class="btn btn-sm btn-civic-secondary d-lg-none" aria-label="Toggle Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <span class="badge {% if current_user.is_admin_user %}bg-indigo-light text-indigo{% else %}bg-primary-subtle text-primary{% endif %} fw-semibold">
+                            {% if current_user.is_admin_user %}
+                                <i class="fas fa-shield-halved me-1"></i>Administrator Console
+                            {% else %}
+                                <i class="fas fa-id-badge me-1"></i>{{ current_user.police_station or 'Police Station Console' }}
+                            {% endif %}
+                        </span>
+                        <span class="d-none d-md-inline text-muted small ms-2">
+                            Educational &amp; Portfolio Demonstration Portal
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('user.notifications') }}" class="position-relative text-decoration-none text-secondary p-1" title="Notifications">
+                        <i class="fas fa-bell fs-5"></i>
+                        <span id="navbarNotificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if unread_notifications_count == 0 %}d-none{% endif %}" style="font-size: 0.62rem;">
+                            {{ unread_notifications_count }}
+                        </span>
+                    </a>
+                    <a href="{{ url_for('user.profile') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                        <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width: 32px; height: 32px; background-color: var(--deep-indigo); font-size: 0.85rem;">
+                            {{ (current_user.full_name or current_user.username)[:1].upper() }}
+                        </span>
+                        <span class="d-none sm-inline d-sm-inline fw-semibold text-dark small">
+                            {{ current_user.full_name or current_user.username }}
+                        </span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Flashed System Messages -->
+            <div class="portal-content pb-0 pt-3" style="flex: 0;">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center mb-2" role="alert">
+                                <i class="fas {% if category == 'success' %}fa-circle-check text-success{% elif category == 'danger' %}fa-circle-exclamation text-danger{% elif category == 'warning' %}fa-triangle-exclamation text-warning{% else %}fa-circle-info text-primary{% endif %} me-2 fs-5"></i>
+                                <div class="flex-grow-1 small fw-medium">{{ message }}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+    {% else %}
+    {# ==================== PUBLIC VISITOR & CITIZEN NAVIGATION ==================== #}
     <div class="portal-disclaimer-banner">
-        <div class="container d-flex justify-content-between align-items-center">
+        <div class="container container-civic d-flex flex-wrap justify-content-between align-items-center gap-1">
             <div>
-                <i class="fas fa-shield-halved me-1 text-primary"></i>
-                <strong>CivicShield AI:</strong> Smart Crime Reporting & Complaint Management Portal
-                <span class="d-none d-md-inline ms-2 text-muted">| Technology Demonstration System</span>
+                <i class="fas fa-shield-halved me-1"></i>
+                <strong>CivicShield AI:</strong> Smart Crime Reporting
+                <span class="d-none d-md-inline ms-1 opacity-75">&amp; Complaint Management | Demonstration Portal</span>
             </div>
             <div class="small">
-                <span class="text-danger fw-semibold"><i class="fas fa-phone-alt me-1"></i>Emergency Police: 112 / 100</span>
+                <span class="fw-semibold"><i class="fas fa-phone-alt me-1"></i>Emergency: 112 / 100</span>
             </div>
         </div>
     </div>
 
-    <!-- Main Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-civic sticky-top">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('auth.index') }}">
-                <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 32px; width: 32px; object-fit: contain;">
-                <span>CivicShield <span class="text-primary">AI</span></span>
+        <div class="container container-civic">
+            <a class="navbar-brand" href="{{ url_for('auth.index') }}">
+                <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 34px; width: 34px; object-fit: contain;">
+                <div>
+                    <span>CivicShield <span class="text-royal">AI</span></span>
+                    <span class="navbar-brand-sub d-none d-xxl-block">Smart Crime Reporting &amp; Complaint Management</span>
+                </div>
             </a>
-            
+
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
                     {% if not current_user.is_authenticated %}
-                        {# Public Guest Navigation #}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.index') }}">
-                                <i class="fas fa-home me-1"></i> Home
+                            <a class="nav-link {% if request.endpoint == 'auth.index' %}active{% endif %}" href="{{ url_for('auth.index') }}">
+                                <i class="fas fa-home"></i> Home
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('user.track_report') }}">
-                                <i class="fas fa-magnifying-glass me-1"></i> Track Complaint
+                            <a class="nav-link {% if request.endpoint == 'user.track_report' %}active{% endif %}" href="{{ url_for('user.track_report') }}">
+                                <i class="fas fa-magnifying-glass"></i> Track Complaint
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.help_faq') }}">
-                                <i class="fas fa-circle-question me-1"></i> Help & FAQ
-                            </a>
-                        </li>
-                    {% elif current_user.is_admin_user %}
-                        {# Administrator Navigation #}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
-                                <i class="fas fa-gauge-high me-1"></i> Admin Dashboard
+                            <a class="nav-link {% if request.endpoint == 'auth.help_faq' %}active{% endif %}" href="{{ url_for('auth.help_faq') }}">
+                                <i class="fas fa-circle-question"></i> Help &amp; FAQ
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.manage_complaints') }}">
-                                <i class="fas fa-folder-open me-1"></i> All Complaints
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.manage_officers') }}">
-                                <i class="fas fa-user-shield me-1"></i> Manage Officers
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.manage_users') }}">
-                                <i class="fas fa-users-gear me-1"></i> Manage Users
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.analytics') }}">
-                                <i class="fas fa-chart-pie me-1"></i> Reports & Analytics
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('admin.audit_logs') }}">
-                                <i class="fas fa-shield me-1"></i> Audit Logs
-                            </a>
-                        </li>
-                    {% elif current_user.is_officer %}
-                        {# Officer Navigation #}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('officer.dashboard') }}">
-                                <i class="fas fa-id-badge me-1"></i> Officer Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('officer.assigned_cases') }}">
-                                <i class="fas fa-briefcase me-1"></i> Assigned Cases
+                            <a class="nav-link" href="{{ url_for('auth.index') }}#how-it-works">
+                                <i class="fas fa-circle-info"></i> About
                             </a>
                         </li>
                     {% else %}
-                        {# Citizen Navigation #}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.index') }}">
-                                <i class="fas fa-home me-1"></i> Home
+                            <a class="nav-link {% if request.endpoint == 'auth.index' %}active{% endif %}" href="{{ url_for('auth.index') }}">
+                                <i class="fas fa-home"></i> Home
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('user.dashboard') }}">
-                                <i class="fas fa-table-columns me-1"></i> Dashboard
+                            <a class="nav-link {% if request.endpoint == 'user.dashboard' %}active{% endif %}" href="{{ url_for('user.dashboard') }}">
+                                <i class="fas fa-table-columns"></i> Dashboard
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('user.submit_report') }}">
-                                <i class="fas fa-plus-circle me-1"></i> File Complaint
+                            <a class="nav-link {% if request.endpoint == 'user.submit_report' %}active{% endif %}" href="{{ url_for('user.submit_report') }}">
+                                <i class="fas fa-plus-circle"></i> File Complaint
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('user.my_reports') }}">
-                                <i class="fas fa-list-check me-1"></i> My Complaints
+                            <a class="nav-link {% if request.endpoint == 'user.my_reports' %}active{% endif %}" href="{{ url_for('user.my_reports') }}">
+                                <i class="fas fa-list-check"></i> My Complaints
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('user.track_report') }}">
-                                <i class="fas fa-magnifying-glass me-1"></i> Track Complaint
+                            <a class="nav-link {% if request.endpoint == 'user.track_report' %}active{% endif %}" href="{{ url_for('user.track_report') }}">
+                                <i class="fas fa-magnifying-glass"></i> Track Complaint
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.help_faq') }}">
-                                <i class="fas fa-circle-question me-1"></i> Help & FAQ
+                            <a class="nav-link {% if request.endpoint == 'auth.help_faq' %}active{% endif %}" href="{{ url_for('auth.help_faq') }}">
+                                <i class="fas fa-circle-question"></i> Help &amp; FAQ
                             </a>
                         </li>
                     {% endif %}
                 </ul>
 
-                <!-- Right Side Actions & User Profile -->
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    {% if not current_user.is_authenticated or current_user.is_citizen %}
-                        <li class="nav-item me-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 btn-open-assistant" title="Bilingual Citizen Assistance">
-                                <i class="fas fa-hands-helping text-primary me-1"></i> Need Help? (உதவி)
-                            </button>
-                        </li>
-                    {% endif %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                    <!-- Bilingual Toggle Pill -->
+                    <div class="btn-lang-pill {% if current_user.is_authenticated %}d-none d-xxl-inline-flex{% else %}d-none d-sm-inline-flex{% endif %}" role="group" aria-label="Assistant Language">
+                        <button type="button" class="btn-nav-lang active" data-lang="en">English</button>
+                        <button type="button" class="btn-nav-lang" data-lang="ta">தமிழ்</button>
+                    </div>
+
+                    <!-- JAO AI Help Trigger -->
+                    <button type="button" class="btn-jao-nav btn-open-assistant" title="Ask JAO AI — Justice Assistance Officer">
+                        <img src="{{ url_for('static', filename='images/jao-ai-avatar.png') }}" alt="JAO AI" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+                        <span>JAO AI Help</span>
+                    </button>
 
                     {% if current_user.is_authenticated %}
-                        <!-- Notifications Bell -->
-                        <li class="nav-item me-3">
-                            <a class="nav-link position-relative p-2" href="{{ url_for('user.notifications') }}" title="Notifications">
-                                <i class="fas fa-bell text-secondary"></i>
-                                <span id="navbarNotificationBadge" class="position-absolute top-1 start-100 translate-middle badge rounded-pill bg-danger {% if unread_notifications_count == 0 %}d-none{% endif %}" style="font-size: 0.65rem;">
-                                    {{ unread_notifications_count }}
-                                </span>
-                            </a>
-                        </li>
+                        <a class="nav-link position-relative p-2" href="{{ url_for('user.notifications') }}" title="Notifications">
+                            <i class="fas fa-bell text-secondary"></i>
+                            <span id="navbarNotificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if unread_notifications_count == 0 %}d-none{% endif %}" style="font-size: 0.62rem;">
+                                {{ unread_notifications_count }}
+                            </span>
+                        </a>
 
-                        <!-- User Profile Dropdown -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.8rem;">
-                                    {{ current_user.username[:1].upper() }}
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 py-1 px-2" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold" style="width: 30px; height: 30px; font-size: 0.8rem; background-color: var(--deep-indigo);">
+                                    {{ (current_user.full_name or current_user.username)[:1].upper() }}
                                 </span>
-                                <span class="fw-medium text-dark">
-                                    {% if current_user.is_admin_user %}
-                                        {{ current_user.full_name or 'Praburam' }}
-                                    {% elif current_user.is_officer %}
-                                        {{ current_user.full_name or 'Arun Kumar' }}
-                                    {% else %}
-                                        {{ current_user.full_name or 'Surya' }}
-                                    {% endif %}
-                                </span>
-                                {% if current_user.is_admin_user %}
-                                    <span class="badge bg-dark" style="font-size: 0.65rem;">ADMIN</span>
-                                {% elif current_user.is_officer %}
-                                    <span class="badge bg-primary" style="font-size: 0.65rem;">OFFICER</span>
-                                {% endif %}
+                                <span class="fw-semibold text-dark small">{{ current_user.full_name or current_user.username }}</span>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="navbarUserDropdown">
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3" aria-labelledby="navbarUserDropdown">
                                 <li class="dropdown-header text-muted small">
                                     Signed in as <strong>{{ current_user.username }}</strong><br>
                                     Role: <span class="text-capitalize">{{ current_user.role }}</span>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
-                                {% if current_user.is_admin_user %}
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fas fa-gauge me-2 text-primary"></i>Admin Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_complaints') }}"><i class="fas fa-folder me-2 text-primary"></i>All Complaints</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_officers') }}"><i class="fas fa-user-shield me-2 text-primary"></i>Manage Officers</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_users') }}"><i class="fas fa-users-gear me-2 text-primary"></i>Manage Users</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.analytics') }}"><i class="fas fa-chart-pie me-2 text-primary"></i>Reports & Analytics</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.audit_logs') }}"><i class="fas fa-shield me-2 text-primary"></i>Audit Logs</a></li>
-                                {% elif current_user.is_officer %}
-                                    <li><a class="dropdown-item" href="{{ url_for('officer.dashboard') }}"><i class="fas fa-id-badge me-2 text-primary"></i>Officer Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('officer.assigned_cases') }}"><i class="fas fa-briefcase me-2 text-primary"></i>Assigned Cases</a></li>
-                                {% else %}
-                                    <li><a class="dropdown-item" href="{{ url_for('user.dashboard') }}"><i class="fas fa-table-columns me-2 text-primary"></i>Citizen Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('user.submit_report') }}"><i class="fas fa-plus-circle me-2 text-primary"></i>File Complaint</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('user.my_reports') }}"><i class="fas fa-file-lines me-2 text-primary"></i>My Complaints</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('user.track_report') }}"><i class="fas fa-magnifying-glass me-2 text-primary"></i>Track Complaint</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('auth.help_faq') }}"><i class="fas fa-circle-question me-2 text-primary"></i>Help & FAQ</a></li>
-                                {% endif %}
-                                <li><a class="dropdown-item" href="{{ url_for('user.notifications') }}"><i class="fas fa-bell me-2 text-primary"></i>Notifications</a></li>
-                                <li><a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="fas fa-user me-2 text-primary"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('user.dashboard') }}"><i class="fas fa-table-columns me-2 text-royal"></i>Citizen Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('user.submit_report') }}"><i class="fas fa-plus-circle me-2 text-royal"></i>File Complaint</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('user.my_reports') }}"><i class="fas fa-file-lines me-2 text-royal"></i>My Complaints</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('user.notifications') }}"><i class="fas fa-bell me-2 text-royal"></i>Notifications</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="fas fa-user me-2 text-royal"></i>Profile</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-arrow-right-from-bracket me-2"></i>Sign Out</a></li>
                             </ul>
-                        </li>
+                        </div>
                     {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link px-3" href="{{ url_for('auth.login') }}">
-                                <i class="fas fa-arrow-right-to-bracket me-1"></i> Sign In
-                            </a>
-                        </li>
-                        <li class="nav-item ms-lg-2">
-                            <a class="btn btn-nav-primary" href="{{ url_for('auth.register') }}">
-                                <i class="fas fa-user-plus me-1"></i> Register
-                            </a>
-                        </li>
+                        <a class="btn btn-sm btn-civic-secondary px-3 text-nowrap" href="{{ url_for('auth.login') }}">
+                            <i class="fas fa-arrow-right-to-bracket me-1"></i> Sign In
+                        </a>
+                        <a class="btn btn-nav-primary btn-sm text-nowrap" href="{{ url_for('auth.register') }}">
+                            <i class="fas fa-user-plus me-1"></i> Register
+                        </a>
                     {% endif %}
-                </ul>
+                </div>
             </div>
         </div>
     </nav>
 
     <!-- Flashed System Messages -->
-    <div class="container mt-3">
+    <div class="container container-civic mt-3">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
                     <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center" role="alert">
-                        <i class="fas {% if category == 'success' %}fa-circle-check text-success{% elif category == 'danger' %}fa-circle-exclamation text-danger{% elif category == 'warning' %}fa-triangle-exclamation text-warning{% else %}fa-circle-info text-info{% endif %} me-2 fs-5"></i>
-                        <div class="flex-grow-1">{{ message }}</div>
+                        <i class="fas {% if category == 'success' %}fa-circle-check text-success{% elif category == 'danger' %}fa-circle-exclamation text-danger{% elif category == 'warning' %}fa-triangle-exclamation text-warning{% else %}fa-circle-info text-primary{% endif %} me-2 fs-5"></i>
+                        <div class="flex-grow-1 small fw-medium">{{ message }}</div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
     </div>
+    {% endif %}
 
-    <!-- Main Content Area -->
-    <main class="py-4">
+    <main class="{% if is_staff_portal %}portal-content{% endif %}">
         {% block content %}{% endblock %}
     </main>
 
-    {% if not current_user.is_authenticated or (current_user.is_authenticated and current_user.is_citizen) %}
-    <!-- Floating Help Trigger (Citizen & Public Only) -->
-    <button type="button" class="btn-floating-help btn-open-assistant" title="Get citizen assistance in English or Tamil">
-        <i class="fas fa-circle-question"></i>
-        <span>Need Help?</span>
+    {% if is_staff_portal %}
+            <footer class="bg-white border-top py-3 px-4 small text-muted d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <div>&copy; 2026 CivicShield AI &bull; Portfolio Demonstration System (Not an Official Law Enforcement Portal)</div>
+                <div>Emergency Police: <strong class="text-danger">112 / 100</strong></div>
+            </footer>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- ==================== JAO AI FLOATING LAUNCHER & CHAT PANEL ==================== -->
+    <button type="button" id="jaoLauncherBtn" class="jao-launcher-btn btn-open-assistant" title="Ask JAO AI — Justice Assistance Officer (English & Tamil)" aria-label="Ask JAO AI Assistant">
+        <span class="jao-launcher-avatar-wrap">
+            <img src="{{ url_for('static', filename='images/jao-ai-launcher.png') }}" alt="JAO AI Avatar">
+            <span id="jaoOnlineDot" class="jao-online-dot" title="JAO AI Assistance Available"></span>
+        </span>
+        <span class="jao-launcher-text">
+            <span class="jao-launcher-title">Ask JAO AI</span>
+            <span class="jao-launcher-sub">(Need Help?)</span>
+        </span>
     </button>
 
-    <!-- Bilingual Citizen Assistance Slide-out Drawer (Citizen & Public Only) -->
-    <div id="assistantBackdrop" class="assistant-drawer-backdrop"></div>
-    <div id="assistantDrawer" class="assistant-drawer">
-        <div class="assistant-header">
+    <section id="jaoChatPanel" class="jao-chat-panel" aria-label="JAO AI Justice Assistance Officer Chat" aria-hidden="true">
+        <div class="jao-chat-header">
             <div class="d-flex align-items-center gap-2">
-                <span class="brand-badge bg-primary text-white rounded p-1" style="font-size: 0.8rem;"><i class="fas fa-hands-helping"></i></span>
+                <img src="{{ url_for('static', filename='images/jao-ai-avatar.png') }}" alt="JAO AI">
                 <div>
-                    <h6 class="mb-0 fw-bold">Citizen Help Desk</h6>
-                    <small class="text-muted" style="font-size: 0.75rem;">CivicShield Intelligent Guidance</small>
+                    <h6 class="mb-0 fw-bold text-white" style="font-size: 0.98rem;">JAO AI</h6>
+                    <small class="text-white-50 d-block" style="font-size: 0.72rem; color: #E0E7FF !important;">Justice Assistance Officer</small>
                 </div>
             </div>
-            <button type="button" id="btnCloseAssistant" class="btn-close" aria-label="Close"></button>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="btnMinimizeJao" class="btn btn-sm text-white p-1 px-2" title="Minimize" aria-label="Minimize">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" id="btnCloseJao" class="btn btn-sm text-white p-1 px-2" title="Close" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
         </div>
 
-        <div class="p-2 border-bottom bg-light d-flex justify-content-between align-items-center">
-            <span class="small text-muted ms-2">Language / மொழி:</span>
-            <div class="btn-group btn-group-sm me-2" role="group">
+        <div class="jao-chat-langbar">
+            <span class="text-muted fw-medium">Language / மொழி</span>
+            <div class="btn-group btn-group-sm" role="group">
                 <button type="button" id="btnLangEn" class="btn btn-outline-primary active">English</button>
                 <button type="button" id="btnLangTa" class="btn btn-outline-primary">தமிழ்</button>
             </div>
         </div>
 
-        <div class="assistant-body">
-            <div class="mb-3">
-                <label class="form-label text-muted small fw-semibold">Common Topics / பொதுவான வினாக்கள்</label>
-                <div id="assistantSuggestions" class="d-flex flex-wrap">
-                    <!-- Populated dynamically via main.js -->
+        <div id="jaoChatBody" class="jao-chat-body">
+            <div class="jao-welcome-card">
+                <div class="fw-bold text-indigo mb-1">
+                    Hi! I'm JAO AI, your virtual complaint assistance guide.
                 </div>
+                <p class="text-muted small mb-2">How can I help you today? I can guide you with:</p>
+                <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-1">
+                    <li><i class="fas fa-square-check text-success me-1"></i> Registering &amp; signing in</li>
+                    <li><i class="fas fa-square-check text-success me-1"></i> Filing a complaint &amp; choosing categories</li>
+                    <li><i class="fas fa-square-check text-success me-1"></i> Evidence upload guidelines &amp; tracking</li>
+                    <li><i class="fas fa-square-check text-success me-1"></i> Support in English &amp; தமிழ்</li>
+                </ul>
             </div>
 
-            <div id="assistantAnswerArea">
-                <div class="card card-civic border-0 bg-light p-3 text-muted" style="font-size: 0.85rem;">
-                    <i class="fas fa-lightbulb text-warning me-1"></i>
-                    Select a topic above or ask a question below regarding registration, filing a complaint, evidence guidelines, or case tracking.
-                </div>
+            <div id="jaoSuggestions" class="jao-suggestion-grid">
+                <button type="button" class="jao-chip-btn" data-query="How do I file a complaint?">How do I file a complaint?</button>
+                <button type="button" class="jao-chip-btn" data-query="How can I track my complaint?">How can I track my complaint?</button>
+                <button type="button" class="jao-chip-btn" data-query="Which crime category should I select?">Which crime category should I select?</button>
+                <button type="button" class="jao-chip-btn" data-query="What evidence can I upload?">What evidence can I upload?</button>
+                <button type="button" class="jao-chip-btn" data-query="How do I contact the support team?">How do I contact the support team?</button>
+                <button type="button" class="jao-chip-btn" data-query="தமிழில் உதவி பெறுவது எப்படி?" data-lang="ta">தமிழில் உதவி பெறுவது எப்படி?</button>
             </div>
+
+            <div id="jaoMessages" class="d-flex flex-column gap-2"></div>
         </div>
 
-        <div class="assistant-footer">
-            <div class="input-group">
-                <input type="text" id="assistantQueryInput" class="form-control" placeholder="Type your question here...">
-                <button class="btn btn-civic-primary" type="button" id="btnSendAssistantQuery">
+        <div class="jao-chat-footer">
+            <div class="input-group align-items-end gap-2">
+                <textarea id="jaoQueryInput" rows="1" class="form-control jao-chat-input" placeholder="Ask your question..."></textarea>
+                <button class="btn btn-civic-primary px-3 py-2" type="button" id="btnSendJaoQuery" aria-label="Send Question">
                     <i class="fas fa-paper-plane"></i>
                 </button>
             </div>
-            <div class="text-center mt-2 text-muted" style="font-size: 0.72rem;">
-                Emergency? Call <strong>112</strong> immediately.
+            <div class="text-center mt-1 text-muted" style="font-size: 0.7rem;">
+                Virtual assistance guide (non-official) &bull; Emergencies: call <strong>112</strong>.
             </div>
         </div>
-    </div>
-    {% endif %}
+    </section>
 
     <!-- Professional Footer -->
     <footer class="footer-civic mt-auto">
-        <div class="container">
+        <div class="container container-civic">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 24px; width: 24px; object-fit: contain;">
+                        <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 28px; width: 28px; object-fit: contain;">
                         <h6 class="mb-0 fw-bold">CivicShield AI</h6>
                     </div>
                     <p class="small text-muted mb-2">
-                        Smart crime reporting and transparent complaint management system. Empowering citizens with accessible, guided reporting and verifiable tracking.
+                        Smart crime reporting and transparent complaint management system with JAO AI bilingual guidance and verifiable case timelines.
                     </p>
                     <div class="small text-muted">
-                        <i class="fas fa-info-circle me-1 text-primary"></i> Academic & Portfolio Demonstration Project.
+                        <i class="fas fa-info-circle me-1 text-royal"></i> Educational &amp; Portfolio Demonstration Platform.
                     </div>
                 </div>
 
                 <div class="col-lg-2 col-md-6">
-                    <h6 class="fw-semibold mb-3 small text-uppercase text-secondary">Quick Links</h6>
+                    <h6 class="fw-bold mb-3 small text-uppercase text-indigo">Quick Links</h6>
                     <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                         <li><a href="{{ url_for('auth.index') }}">Portal Home</a></li>
                         <li><a href="{{ url_for('user.track_report') }}">Track Complaint</a></li>
-                        <li><a href="{{ url_for('auth.help_faq') }}">Help & FAQ</a></li>
-                        <li><a href="{{ url_for('auth.privacy') }}">Privacy & Advisory</a></li>
+                        <li><a href="{{ url_for('auth.help_faq') }}">Help &amp; FAQ</a></li>
+                        <li><a href="{{ url_for('auth.privacy') }}">Privacy &amp; Advisory</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h6 class="fw-semibold mb-3 small text-uppercase text-secondary">Citizen Services</h6>
+                    <h6 class="fw-bold mb-3 small text-uppercase text-indigo">Citizen Services</h6>
                     <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                         <li><a href="{{ url_for('user.submit_report') }}">File a Crime Report</a></li>
                         <li><a href="{{ url_for('auth.register') }}">Create Citizen Account</a></li>
                         <li><a href="{{ url_for('auth.login') }}">Citizen Sign In</a></li>
-                        <li><a href="#" class="btn-open-assistant">Bilingual Support (தமிழ் / English)</a></li>
+                        <li><a href="#" class="btn-open-assistant">Ask JAO AI (தமிழ் / English)</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h6 class="fw-semibold mb-3 small text-uppercase text-secondary">Emergency Contacts</h6>
-                    <div class="card card-civic border-0 p-3 bg-light">
+                    <h6 class="fw-bold mb-3 small text-uppercase text-indigo">Emergency Contacts</h6>
+                    <div class="card card-civic border p-3 bg-lavender-soft">
                         <div class="small fw-semibold text-danger mb-1"><i class="fas fa-phone-volume me-1"></i> 112 — National Emergency</div>
                         <div class="small text-muted mb-1"><i class="fas fa-shield-alt me-1"></i> 100 — Police Control Room</div>
                         <div class="small text-muted mb-1"><i class="fas fa-laptop me-1"></i> 1930 — Cyber Crime Helpline</div>
@@ -364,7 +448,7 @@
             <hr class="my-4 text-muted opacity-25">
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted">
-                <div>&copy; 2026 CivicShield AI. Developed for full-stack engineering and public service demonstration.</div>
+                <div>&copy; 2026 CivicShield AI. Built for full-stack software engineering demonstration.</div>
                 <div class="mt-2 mt-md-0">
                     <a href="{{ url_for('auth.privacy') }}" class="me-3">Platform Privacy Notice</a>
                     <a href="{{ url_for('auth.help_faq') }}">FAQ</a>
@@ -372,6 +456,7 @@
             </div>
         </div>
     </footer>
+    {% endif %}
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
