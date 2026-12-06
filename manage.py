@@ -32,6 +32,10 @@ def setup_cli():
     # retrain-ai
     subparsers.add_parser("retrain-ai", help="Retrain AI complaint classifier model")
 
+    # update-password (secure masked interactive CLI)
+    pw_parser = subparsers.add_parser("update-password", help="Securely update password for an existing account via masked prompt")
+    pw_parser.add_argument("--username", help="Username of the existing account to update")
+
     return parser
 
 
@@ -103,6 +107,71 @@ def cmd_create_officer(args):
             print(f"Created Officer '{user.username}' ({user.badge_number}) at {user.police_station}.")
 
 
+def cmd_update_password(args):
+    import getpass
+    from app.forms import validate_strong_password_rules
+    from app.services.audit import log_audit
+
+    app = create_app()
+    with app.app_context():
+        username = (args.username or '').strip()
+        if not username:
+            username = input("Enter existing account username: ").strip()
+
+        if not username:
+            print("Error: Username is required.")
+            sys.exit(1)
+
+        user = User.query.filter(User.username.ilike(username)).first()
+        if not user:
+            print(f"Error: Account '{username}' not found. No changes made.")
+            sys.exit(1)
+
+        print(f"\nAccount Verified:")
+        print(f"  User ID  : {user.id}")
+        print(f"  Username : {user.username}")
+        print(f"  Full Name: {user.full_name}")
+        print(f"  Role     : {user.role}")
+        print(f"  Email    : {user.email}\n")
+
+        confirm_identity = input(f"Confirm password update for '{user.username}' ({user.role})? [y/N]: ").strip().lower()
+        if confirm_identity != 'y':
+            print("Operation cancelled. Existing password preserved.")
+            sys.exit(0)
+
+        new_password = getpass.getpass("Enter new strong password (min 12 chars, mixed case, digit, symbol): ")
+        confirm_password = getpass.getpass("Confirm new password: ")
+
+        if new_password != confirm_password:
+            print("Error: Password confirmation does not match.")
+            sys.exit(1)
+
+        errors = validate_strong_password_rules(new_password)
+        if errors:
+            print("Error: New password does not meet security requirements:")
+            for err in errors:
+                print(f"  - {err}")
+            sys.exit(1)
+
+        if user.check_password(new_password):
+            print("Error: New password cannot be the same as the existing password.")
+            sys.exit(1)
+
+        user.set_password(new_password)
+        user.rotate_session_token()
+        db.session.commit()
+
+        log_audit(
+            action='CLI_PASSWORD_UPDATED',
+            user_id=user.id,
+            resource_type='user',
+            resource_id=user.id,
+            details=f"Password updated via secure CLI for account '{user.username}'; active sessions invalidated"
+        )
+
+        print(f"\nSuccess: Password updated securely for '{user.username}'. Active sessions have been invalidated.")
+
+
 def cmd_retrain_ai():
     from app.ai.classifier import get_classifier
     clf = get_classifier()
@@ -120,5 +189,7 @@ if __name__ == '__main__':
         cmd_create_officer(args)
     elif args.command == 'retrain-ai':
         cmd_retrain_ai()
+    elif args.command == 'update-password':
+        cmd_update_password(args)
     else:
         parser.print_help()

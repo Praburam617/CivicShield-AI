@@ -19,6 +19,17 @@ def test_public_homepage_and_jao_visibility(client):
     assert b'Justice Assistance Officer' in resp.data
     assert b'jao-ai-hero.png' in resp.data
     assert b'A Simple and Transparent Process' in resp.data
+    assert b'Designed for Transparency' in resp.data
+    assert b'Smart &amp; Secure Reporting' in resp.data
+    assert b'Transparent Case Tracking' in resp.data
+    assert b'Meet JAO AI' in resp.data
+    assert b'REGISTER / LOGIN' in resp.data
+    assert b'VIEW STATUS' in resp.data
+    assert b'CONTACT US' in resp.data
+    assert b'quick-action-card--sky' in resp.data
+    assert b'quick-action-card--pink' in resp.data
+    assert b'quick-action-card--peach' in resp.data
+    assert b'All Rights Reserved.' in resp.data
 
 
 def test_jao_support_and_tamil_api_topics(client):

@@ -3,7 +3,7 @@
 {% block title %}Edit User Permissions — Admin Console{% endblock %}
 
 {% block content %}
-<div style="max-width: 680px;">
+<div style="max-width: 700px;">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
@@ -13,13 +13,13 @@
         </ol>
     </nav>
 
-    <div class="card card-civic p-4 p-md-5">
+    <div class="card card-civic p-4 p-md-5 mb-4">
         <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-            <div class="brand-badge bg-primary text-white rounded-3 p-3 fs-4">
+            <div class="rounded-3 bg-indigo-light text-indigo p-3 fs-4 d-inline-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
                 <i class="fas fa-user-gear"></i>
             </div>
             <div>
-                <h4 class="fw-bold mb-1">User Permissions & Role</h4>
+                <h4 class="fw-bold mb-1">User Permissions &amp; Role</h4>
                 <p class="text-muted small mb-0">{{ user.full_name }} (<code>@{{ user.username }}</code> &bull; {{ user.email }})</p>
             </div>
         </div>
@@ -34,7 +34,7 @@
 
             <div class="mb-3">
                 <label for="badge_number" class="form-label">Police Badge / ID Number</label>
-                {{ form.badge_number(class="form-control", placeholder="e.g. TN-INSP-204 (Required for officers)") }}
+                {{ form.badge_number(class="form-control", placeholder="e.g. DEMO-INSP-001 (Required for officers)") }}
             </div>
 
             <div class="mb-3">
@@ -60,5 +60,49 @@
             </div>
         </form>
     </div>
+
+    {% if user.id != current_user.id %}
+    <!-- Separate Admin-Assisted Password Reset Workflow -->
+    <div class="card card-civic p-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 border-bottom mb-3">
+            <div>
+                <h5 class="fw-bold text-dark mb-1"><i class="fas fa-key text-indigo me-2"></i>Assisted Password Reset</h5>
+                <p class="text-muted small mb-0">Set a temporary strong password without exposing or retrieving existing credentials.</p>
+            </div>
+            <button class="btn btn-sm btn-civic-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#adminResetPwCollapse" aria-expanded="{{ 'true' if open_reset_panel else 'false' }}">
+                Reset Password
+            </button>
+        </div>
+
+        <div class="collapse {% if open_reset_panel %}show{% endif %}" id="adminResetPwCollapse">
+            <div class="alert bg-lavender-soft border small text-muted mb-3">
+                <i class="fas fa-shield-halved text-royal me-1"></i>
+                Existing passwords are stored as salted one-way PBKDF2 hashes and cannot be viewed. Resetting immediately revokes active sessions for <strong>@{{ user.username }}</strong> while keeping all IDs, roles, and case assignments intact.
+            </div>
+            <form method="POST" action="{{ url_for('admin.reset_user_password', user_id=user.id) }}" novalidate>
+                {{ reset_pw_form.hidden_tag() }}
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="adminResetNewPw" class="form-label small fw-semibold">New Temporary Password <span class="text-danger">*</span></label>
+                        {{ reset_pw_form.new_password(class="form-control" + (" is-invalid" if reset_pw_form.new_password.errors else ""), id="adminResetNewPw", placeholder="Min. 12 chars, mixed case + symbol") }}
+                        {% for err in reset_pw_form.new_password.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminResetConfirmPw" class="form-label small fw-semibold">Confirm Temporary Password <span class="text-danger">*</span></label>
+                        {{ reset_pw_form.confirm_new_password(class="form-control" + (" is-invalid" if reset_pw_form.confirm_new_password.errors else ""), id="adminResetConfirmPw", placeholder="Re-enter password") }}
+                        {% for err in reset_pw_form.confirm_new_password.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                    {{ reset_pw_form.submit(class="btn btn-civic-indigo btn-sm px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

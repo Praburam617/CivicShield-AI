@@ -12,6 +12,7 @@
   --indigo: #4338A9;
   --indigo-light: #EDEBFF;
 
+  --lavender-section: #EFEDFF;
   --lavender-bg: #F3F2FF;
   --lavender-soft: #F8F7FF;
 
@@ -23,6 +24,12 @@
 
   --border: #E4E7EC;
   --border-hover: #CBD5E1;
+
+  --action-sky: #B8E2F5;
+  --action-pink: #E4A1BE;
+  --action-peach: #F4D2A3;
+  --footer-info-bg: #E9EAF0;
+  --footer-blue: #304D84;
 
   --success: #16A34A;
   --warning: #F59E0B;
@@ -667,32 +674,63 @@ h6 {
   padding: 1.1rem 1.5rem;
 }
 
+.section-how-it-works {
+  background-color: var(--lavender-section);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-capabilities {
+  background-color: var(--lavender-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-quick-actions {
+  background-color: var(--surface-white);
+}
+
 .step-card {
   background-color: var(--surface-white);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 1.5rem 1.25rem;
+  border-radius: 16px;
+  padding: 1.75rem 1.35rem;
   height: 100%;
+  text-align: center;
   position: relative;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .step-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-md);
+  border-color: #C7D2FE;
 }
 
-.step-number-pill {
+.step-icon-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo-light) 0%, #E0E7FF 100%);
+  color: var(--deep-indigo);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid #D5D0FE;
+}
+
+.step-badge-pill {
+  display: inline-block;
   background-color: var(--primary-blue);
   color: #FFFFFF;
+  font-size: 0.72rem;
   font-weight: 700;
-  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  margin-bottom: 0.75rem;
 }
 
 .step-arrow-col {
@@ -700,7 +738,115 @@ h6 {
   align-items: center;
   justify-content: center;
   color: var(--indigo);
-  opacity: 0.55;
+  font-size: 1.15rem;
+  opacity: 0.6;
+}
+
+/* Platform Capability Cards */
+.capability-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.75rem 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.capability-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #C7D2FE;
+}
+
+.capability-icon-wrap {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background-color: var(--indigo-light);
+  color: var(--primary-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  margin-bottom: 1.15rem;
+}
+
+/* Quick Action Pastel Cards */
+.quick-action-card {
+  border-radius: 18px;
+  padding: 2rem 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(23, 27, 53, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-action-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-action-card--sky {
+  background-color: var(--action-sky);
+}
+
+.quick-action-card--pink {
+  background-color: var(--action-pink);
+}
+
+.quick-action-card--peach {
+  background-color: var(--action-peach);
+}
+
+.quick-action-icon-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--surface-white);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-action-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  margin-bottom: 1.15rem;
+}
+
+.btn-action-navy {
+  background-color: #171B35;
+  color: #FFFFFF;
+  border: 1px solid #171B35;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.45rem;
+  border-radius: 10px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.btn-action-navy:hover {
+  background-color: var(--deep-indigo);
+  border-color: var(--deep-indigo);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -1160,23 +1306,59 @@ h6 {
   max-height: 90px;
 }
 
-/* Footer */
-.footer-civic {
-  background-color: var(--surface-white);
+/* Compact Two-Layer Footer */
+.footer-info-layer {
+  background-color: var(--footer-info-bg);
   border-top: 1px solid var(--border);
-  padding: 2.5rem 0 1.5rem;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  padding: 1.75rem 1rem 1.4rem;
+  text-align: center;
+  color: var(--text-primary);
 }
 
-.footer-civic a {
-  color: var(--text-secondary);
+.footer-info-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.86rem;
+}
+
+.footer-info-links a {
+  color: var(--deep-indigo);
+  font-weight: 600;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.footer-civic a:hover {
+.footer-info-links a:hover {
   color: var(--primary-blue);
+  text-decoration: underline;
+}
+
+.footer-copyright-bar {
+  background-color: var(--footer-blue);
+  color: #FFFFFF;
+  padding: 0.85rem 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* Password Strength Bar */
+.pw-strength-meter {
+  height: 6px;
+  background-color: var(--border);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin-top: 0.45rem;
+}
+
+.pw-strength-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.25s ease, background-color 0.25s ease;
 }
 
 /* ==========================================================================

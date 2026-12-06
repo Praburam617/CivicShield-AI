@@ -45,6 +45,9 @@ def migrate_database_schema(db):
             if 'police_station' not in user_cols:
                 conn.execute(text("ALTER TABLE user ADD COLUMN police_station VARCHAR(100)"))
                 conn.commit()
+            if 'session_token' not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN session_token VARCHAR(64)"))
+                conn.commit()
 
             # Synchronize admin role
             conn.execute(text("UPDATE user SET role = 'admin' WHERE is_admin = 1 AND (role IS NULL OR role = 'citizen')"))

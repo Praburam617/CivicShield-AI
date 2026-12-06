@@ -91,6 +91,10 @@ def login():
                 flash('Your account is inactive. Please contact the system administrator.', 'danger')
                 return render_template('login.html', title='Sign In', form=form)
 
+            if not user.session_token:
+                user.rotate_session_token()
+                db.session.commit()
+
             login_user(user, remember=form.remember_me.data)
             log_audit(action='LOGIN_SUCCESS', user_id=user.id, details=f"User {user.username} logged in successfully")
 

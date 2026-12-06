@@ -214,3 +214,72 @@ class OfficerProvisionAccountForm(FlaskForm):
     ])
     submit = SubmitField('Create Officer Login Account')
 
+
+def validate_strong_password_rules(password: str):
+    """Verify strong password requirements: 12+ chars, upper, lower, digit, symbol."""
+    import re
+    errors = []
+    if not password or len(password) < 12:
+        errors.append("Password must be at least 12 characters long.")
+    if not re.search(r'[A-Z]', password or ''):
+        errors.append("Include at least one uppercase letter.")
+    if not re.search(r'[a-z]', password or ''):
+        errors.append("Include at least one lowercase letter.")
+    if not re.search(r'[0-9]', password or ''):
+        errors.append("Include at least one number.")
+    if not re.search(r'[^A-Za-z0-9]', password or ''):
+        errors.append("Include at least one special character (e.g. @, #, $, !).")
+    return errors
+
+
+class StrongPasswordValidator:
+    def __call__(self, form, field):
+        errs = validate_strong_password_rules(field.data or '')
+        if errs:
+            raise ValidationError(" ".join(errs))
+
+
+class ChangePasswordForm(FlaskForm):
+    """Authenticated user self-service password change form."""
+    current_password = PasswordField(
+        'Current Password',
+        validators=[DataRequired(message="Please enter your current password.")]
+    )
+    new_password = PasswordField(
+        'New Password',
+        validators=[
+            DataRequired(message="Please enter a new password."),
+            Length(min=12, max=128, message="New password must be between 12 and 128 characters."),
+            StrongPasswordValidator()
+        ]
+    )
+    confirm_new_password = PasswordField(
+        'Confirm New Password',
+        validators=[
+            DataRequired(message="Please confirm your new password."),
+            EqualTo('new_password', message="New password and confirmation do not match.")
+        ]
+    )
+    submit = SubmitField('Update Password')
+
+
+class AdminResetPasswordForm(FlaskForm):
+    """Admin-assisted temporary password reset for managed accounts (never exposes old passwords)."""
+    new_password = PasswordField(
+        'New Temporary Password',
+        validators=[
+            DataRequired(message="Please enter a temporary password."),
+            Length(min=12, max=128, message="Password must be between 12 and 128 characters."),
+            StrongPasswordValidator()
+        ]
+    )
+    confirm_new_password = PasswordField(
+        'Confirm Temporary Password',
+        validators=[
+            DataRequired(message="Please confirm the temporary password."),
+            EqualTo('new_password', message="Temporary password and confirmation do not match.")
+        ]
+    )
+    submit = SubmitField('Reset User Password')
+
+

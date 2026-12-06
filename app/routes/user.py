@@ -3,10 +3,10 @@ import random
 import string
 from datetime import datetime
 from flask import render_template, redirect, url_for, flash, request, current_app, send_file, Blueprint
-from flask_login import login_required, current_user
-from app import db
+from flask_login import login_required, current_user, logout_user
+from app import db, limiter
 from app.models import Report, ReportUpdate, Evidence, Notification, User
-from app.forms import ComplaintForm
+from app.forms import ComplaintForm, ChangePasswordForm
 from app.services.audit import log_audit
 from app.services.notification import send_notification
 from app.services.evidence import save_evidence_file
@@ -305,6 +305,7 @@ def mark_notification_read(notif_id):
 @bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
+    password_form = ChangePasswordForm()
     if request.method == 'POST':
         full_name = request.form.get('full_name', '').strip()
         phone = request.form.get('phone', '').strip()
@@ -319,7 +320,68 @@ def profile():
         flash('Profile information updated successfully.', 'success')
         return redirect(url_for('user.profile'))
 
-    return render_template('user/profile.html', title='User Profile')
+    return render_template(
+        'user/profile.html',
+        title='User Profile',
+        password_form=password_form,
+        open_password_panel=False
+    )
+
+
+@bp.route('/profile/change-password', methods=['POST'])
+@login_required
+@limiter.limit("10 per minute")
+def change_password():
+    password_form = ChangePasswordForm()
+
+    if not password_form.validate_on_submit():
+        return render_template(
+            'user/profile.html',
+            title='User Profile',
+            password_form=password_form,
+            open_password_panel=True
+        ), 400
+
+    if not current_user.check_password(password_form.current_password.data):
+        password_form.current_password.errors.append('Current password is incorrect.')
+        log_audit(
+            action='PASSWORD_CHANGE_FAILED',
+            user_id=current_user.id,
+            resource_type='user',
+            resource_id=current_user.id,
+            details=f"Incorrect current password provided during password change for '{current_user.username}'"
+        )
+        return render_template(
+            'user/profile.html',
+            title='User Profile',
+            password_form=password_form,
+            open_password_panel=True
+        ), 400
+
+    if current_user.check_password(password_form.new_password.data):
+        password_form.new_password.errors.append('New password cannot be the same as your current password.')
+        return render_template(
+            'user/profile.html',
+            title='User Profile',
+            password_form=password_form,
+            open_password_panel=True
+        ), 400
+
+    current_user.set_password(password_form.new_password.data)
+    current_user.rotate_session_token()
+    db.session.commit()
+
+    log_audit(
+        action='PASSWORD_CHANGED',
+        user_id=current_user.id,
+        resource_type='user',
+        resource_id=current_user.id,
+        details=f"Account password updated and active sessions invalidated for '{current_user.username}'"
+    )
+
+    logout_user()
+    flash('Your password has been updated securely. Please sign in again with your new password.', 'success')
+    return redirect(url_for('auth.login'))
 
 
 

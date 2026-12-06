@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -6,7 +7,23 @@ from app import db, login_manager
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    raw = str(user_id or '')
+    if ':' in raw:
+        uid_part, token_part = raw.split(':', 1)
+        if not uid_part.isdigit():
+            return None
+        user = User.query.get(int(uid_part))
+        if not user or not user.session_token:
+            return None
+        if not secrets.compare_digest(user.session_token, token_part):
+            return None
+        return user
+    if not raw.isdigit():
+        return None
+    user = User.query.get(int(raw))
+    if user and user.session_token:
+        return None
+    return user
 
 
 class User(UserMixin, db.Model):
@@ -30,6 +47,7 @@ class User(UserMixin, db.Model):
     # Legacy compatibility flag
     is_admin = db.Column(db.Boolean, default=False)
     is_active = db.Column(db.Boolean, default=True)
+    session_token = db.Column(db.String(64), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Relationships
@@ -42,6 +60,14 @@ class User(UserMixin, db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    def rotate_session_token(self):
+        self.session_token = secrets.token_urlsafe(24)
+
+    def get_id(self):
+        if self.session_token:
+            return f"{self.id}:{self.session_token}"
+        return str(self.id)
 
     @property
     def is_admin_user(self):

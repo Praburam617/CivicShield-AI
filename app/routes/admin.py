@@ -4,10 +4,10 @@ from datetime import datetime, timedelta
 from flask import render_template, redirect, url_for, flash, request, Response, send_file, Blueprint
 from flask_login import login_required, current_user
 from sqlalchemy import func, or_
-from app import db
+from app import db, limiter
 from config import Config
 from app.models import Report, User, ReportUpdate, AuditLog, PoliceStation, CrimeCategory, OfficerProfile
-from app.forms import ReportUpdateForm, OfficerAssignmentForm, UserRoleForm, OfficerProfileForm, OfficerProvisionAccountForm
+from app.forms import ReportUpdateForm, OfficerAssignmentForm, UserRoleForm, OfficerProfileForm, OfficerProvisionAccountForm, AdminResetPasswordForm
 from app.services.audit import log_audit
 from app.services.notification import send_notification
 from app.services.reports import build_filtered_query, generate_complaints_csv, generate_complaints_pdf
@@ -539,6 +539,7 @@ def manage_users():
 def edit_user(user_id):
     user = User.query.get_or_404(user_id)
     form = UserRoleForm(obj=user)
+    reset_pw_form = AdminResetPasswordForm()
 
     if form.validate_on_submit():
         user.role = form.role.data
@@ -560,7 +561,53 @@ def edit_user(user_id):
         flash(f"User permissions for '{user.username}' updated successfully.", "success")
         return redirect(url_for('admin.manage_users'))
 
-    return render_template('admin/edit_user.html', title=f"Edit Permissions: {user.username}", user=user, form=form)
+    return render_template(
+        'admin/edit_user.html',
+        title=f"Edit Permissions: {user.username}",
+        user=user,
+        form=form,
+        reset_pw_form=reset_pw_form
+    )
+
+
+@bp.route('/user/<int:user_id>/reset-password', methods=['POST'])
+@login_required
+@admin_required
+@limiter.limit("10 per minute")
+def reset_user_password(user_id):
+    """Separate admin-assisted password reset for non-self accounts without viewing/logging passwords."""
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash("To change your own administrator password, use Account Security on your Profile page.", "warning")
+        return redirect(url_for('user.profile'))
+
+    form = UserRoleForm(obj=user)
+    reset_pw_form = AdminResetPasswordForm()
+
+    if not reset_pw_form.validate_on_submit():
+        return render_template(
+            'admin/edit_user.html',
+            title=f"Edit Permissions: {user.username}",
+            user=user,
+            form=form,
+            reset_pw_form=reset_pw_form,
+            open_reset_panel=True
+        ), 400
+
+    user.set_password(reset_pw_form.new_password.data)
+    user.rotate_session_token()
+    db.session.commit()
+
+    log_audit(
+        action='ADMIN_USER_PASSWORD_RESET',
+        user_id=current_user.id,
+        resource_type='user',
+        resource_id=user.id,
+        details=f"Administrator reset password and invalidated active sessions for user '{user.username}'"
+    )
+
+    flash(f"Password has been securely reset for '{user.username}'. Share the temporary password via a secure out-of-band channel.", "success")
+    return redirect(url_for('admin.edit_user', user_id=user.id))
 
 
 @bp.route('/user/<int:user_id>/toggle-status', methods=['POST'])
