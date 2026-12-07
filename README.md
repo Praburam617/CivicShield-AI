@@ -15,7 +15,7 @@
   <p align="center">
     <a href="https://www.sqlite.org/"><img src="https://img.shields.io/badge/Database-SQLite-00A3E0?style=flat-square&logo=sqlite&logoColor=white" alt="Database SQLite" /></a>
     <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-RBAC_%2B_CSRF-E53E3E?style=flat-square" alt="Security RBAC + CSRF" /></a>
-    <a href="tests/"><img src="https://img.shields.io/badge/Tests-17_Passed-2EA44F?style=flat-square&logo=pytest&logoColor=white" alt="Tests 17 Passed" /></a>
+    <a href="tests/"><img src="https://img.shields.io/badge/Tests-25_Passed-2EA44F?style=flat-square&logo=pytest&logoColor=white" alt="Tests 25 Passed" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-708090?style=flat-square" alt="License MIT" /></a>
   </p>
 
@@ -44,10 +44,10 @@ Built with a CPU-friendly architecture, CivicShield AI executes natural language
 - **Real-Time Interactive Prediction**: Debounces citizen keystrokes in the complaint narrative textarea to suggest the most appropriate crime category alongside a statistical match confidence percentage.
 - **Citizen Discretion & Fallbacks**: Citizens retain full autonomy to confirm or adjust the suggested category. Deterministic keyword heuristics provide reliable fallbacks for short descriptions.
 
-### 2. Bilingual English and Tamil Citizen Assistance
-- **Dual-Language Interface**: Complete bilingual support in English and Tamil (தமிழ்) across citizen help guides and FAQs.
-- **Interactive Assistant Drawer**: Slide-out help drawer offering instant guidance on reporting protocols, required supporting documentation, and cyber grievance procedures.
-- **Contextual Suggested Questions**: Pre-configured quick inquiry chips allowing one-click retrieval of structured guidance in either language.
+### 2. JAO AI Virtual Assistant (Bilingual English & Tamil)
+- **Dedicated Virtual Assistant**: **JAO AI — Justice Assistance Officer** guides citizens cleanly across both desktop chat widgets and touch-friendly mobile drawers.
+- **Dual-Language Support**: Instant switching between English and Tamil (தமிழ்) across JAO AI responses, quick-suggestion chips, and citizen FAQ pages.
+- **Contextual Help Triggers**: Accessible from the floating launcher, navigation pill, and contextual links during complaint intake and status tracking.
 
 ### 3. Four-Step Guided Complaint Submission
 - **Step 1 — Incident Information**: Collects incident title, detailed narrative, date/time, and AI-suggested category.
@@ -84,8 +84,9 @@ Built with a CPU-friendly architecture, CivicShield AI executes natural language
 - **Formal PDF Dockets**: Generates formal First Information Dockets using ReportLab, complete with reference barcodes, incident summaries, and officer sign-off sections.
 - **Sanitized CSV Data Export**: Administrative data export protected against CSV Formula Injection by prepending apostrophes to sensitive formula trigger characters (`=`, `+`, `-`, `@`).
 
-### 10. Security, Privacy and In-App Notifications
+### 10. Security, Password Management and In-App Notifications
 - **Defensive Cryptography**: Salted password hashing via Werkzeug PBKDF2-SHA256. Plaintext passwords are never stored.
+- **Account Security & Password Rotation**: Self-service Change Password flow on `/profile` with live password strength meter, current-password verification, server-side complexity enforcement, and password update notifications across all roles.
 - **Isolated Evidence Storage**: Evidence files are quarantined outside the public static directory, verified via MIME-type checks, and served only through authenticated streaming routes.
 - **CSRF & Rate Limiting**: Cryptographic CSRF validation across all forms and JSON APIs; Flask-Limiter brute-force request throttling.
 - **In-App Notification Center**: Real-time unread counter and notification alerts notifying citizens and officers of case milestones and assignments.
@@ -137,12 +138,22 @@ graph TD
 
 ## 📸 System Screenshots
 
-### Public Landing Page
+### Public Landing Page — Hero & Quick Docket Tracker
 <p align="center">
-  <img src="docs/screenshots/fig1_landing_page.png" alt="Public Landing Page" width="880" />
+  <img src="docs/screenshots/fig1_landing_page.png" alt="Public Landing Page Hero" width="880" />
 </p>
 <p align="center">
-  <em>Figure 1: Clean public landing portal featuring CivicShield AI branding, rapid intake navigation, and direct emergency police contact helplines.</em>
+  <em>Figure 1: Redesigned civic portal hero featuring the illustrated JAO AI assistant, balanced headline and CTA actions, Quick Docket Tracker card, and trust feature strip.</em>
+</p>
+
+<br>
+
+### Public Landing Page — Workflow, Capabilities & Compact Footer
+<p align="center">
+  <img src="docs/screenshots/fig1b_landing_sections.png" alt="Homepage Lower Sections and Footer" width="880" />
+</p>
+<p align="center">
+  <em>Figure 1b: Continuous lavender-to-white landing flow highlighting the 4-step workflow, platform capabilities, quick action cards, and two-layer portal footer.</em>
 </p>
 
 <br>
@@ -152,7 +163,7 @@ graph TD
   <img src="docs/screenshots/fig2_citizen_dashboard.png" alt="Citizen Dashboard" width="880" />
 </p>
 <p align="center">
-  <em>Figure 2: Authenticated citizen dashboard showing registered complaint dockets, active investigation stages, and quick action controls.</em>
+  <em>Figure 2: Authenticated citizen dashboard showing KPI summary cards, active complaint dockets, JAO AI help panel, and quick action shortcuts.</em>
 </p>
 
 <br>
@@ -177,22 +188,22 @@ graph TD
 
 <br>
 
-### Complaint Tracking Timeline
+### Complaint Milestone Tracking Timeline
 <p align="center">
   <img src="docs/screenshots/fig5_complaint_tracking_timeline.png" alt="Complaint Tracking Timeline" width="880" />
 </p>
 <p align="center">
-  <em>Figure 5: Transparent milestone progress tracker illustrating chronological investigation updates, assigned investigating officer, and formal case notes.</em>
+  <em>Figure 5: Live docket lookup and 5-step visual milestone progress tracker from initial intake through investigation and resolution.</em>
 </p>
 
 <br>
 
-### Administrator Dashboard
+### Administrator Command Center
 <p align="center">
   <img src="docs/screenshots/fig6_admin_dashboard.png" alt="Administrator Dashboard" width="880" />
 </p>
 <p align="center">
-  <em>Figure 6: Executive command center displaying real-time platform KPIs, category breakdowns, station statistics, and recent case submissions.</em>
+  <em>Figure 6: Executive command center displaying real-time platform KPIs, interactive Chart.js analytics, recent case submissions, and CSV/PDF export actions.</em>
 </p>
 
 <br>
@@ -202,7 +213,7 @@ graph TD
   <img src="docs/screenshots/fig7_manage_officers.png" alt="Manage Police Officers" width="880" />
 </p>
 <p align="center">
-  <em>Figure 7: Administrative police officer management directory displaying 70 personnel across 14 stations with badge numbers and account provisioning.</em>
+  <em>Figure 7: Administrative police officer management directory displaying 70 personnel across 14 stations with badge numbers, workload metrics, and account provisioning.</em>
 </p>
 
 <br>
@@ -212,37 +223,47 @@ graph TD
   <img src="docs/screenshots/fig8_officer_dashboard.png" alt="Police Officer Dashboard" width="880" />
 </p>
 <p align="center">
-  <em>Figure 8: Dedicated police officer investigation portal for reviewing assigned dockets, inspecting evidence, and logging chronological case updates.</em>
+  <em>Figure 8: Dedicated police officer portal for reviewing assigned station dockets, inspecting evidence, and logging chronological case updates.</em>
 </p>
 
 <br>
 
-### Crime Analytics and Reports
+### Crime Analytics and Statistical Reports
 <p align="center">
   <img src="docs/screenshots/fig9_crime_analytics.png" alt="Crime Analytics" width="880" />
 </p>
 <p align="center">
-  <em>Figure 9: Statistical analytics dashboard featuring category frequency charts, monthly complaint trends, and one-click CSV/PDF export capabilities.</em>
+  <em>Figure 9: Statistical analytics dashboard featuring monthly trend comparisons, category distributions, district breakdowns, and one-click CSV/PDF exports.</em>
 </p>
 
 <br>
 
-### Bilingual Citizen Assistance
+### JAO AI Virtual Assistant & Bilingual Citizen Help
 <p align="center">
-  <img src="docs/screenshots/fig10_bilingual_assistance.png" alt="Bilingual Citizen Assistance" width="880" />
+  <img src="docs/screenshots/fig10_jao_ai_assistant.png" alt="JAO AI Assistant and Bilingual Help" width="880" />
 </p>
 <p align="center">
-  <em>Figure 10: Bilingual citizen knowledge assistant drawer providing structured legal guidance and reporting FAQs in English and Tamil (தமிழ்).</em>
+  <em>Figure 10: Help & FAQ portal alongside the interactive JAO AI floating assistant widget supporting structured step-by-step guidance in English and Tamil (தமிழ்).</em>
+</p>
+
+<br>
+
+### Profile & Account Security
+<p align="center">
+  <img src="docs/screenshots/fig11_profile_account_security.png" alt="Profile and Account Security" width="880" />
+</p>
+<p align="center">
+  <em>Figure 11: User profile console featuring contact maintenance and a dedicated Account Security section for self-service password management.</em>
 </p>
 
 <br>
 
 ### Mobile Responsive Interface
 <p align="center">
-  <img src="docs/screenshots/fig11_mobile_responsive.png" alt="Mobile Responsive View" width="380" />
+  <img src="docs/screenshots/fig12_mobile_responsive.png" alt="Mobile Responsive View" width="380" />
 </p>
 <p align="center">
-  <em>Figure 11: Fully responsive smartphone layout illustrating mobile-friendly navigation, rapid touch interactions, and responsive card layouts.</em>
+  <em>Figure 12: Mobile-optimized 390px layout with collapsible navigation, full-width touch CTAs, responsive JAO AI stage, and floating assistant button.</em>
 </p>
 
 ---

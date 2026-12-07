@@ -4,12 +4,12 @@
 
 {% block content %}
 <!-- Hero Section (Approved 3-Part Visual Composition) -->
-<section class="hero-lavender py-5">
-    <div class="container container-civic py-lg-3">
+<section class="hero-lavender hero-section-pad">
+    <div class="container container-civic">
         <div class="row align-items-center g-4">
 
             <!-- Left/Center-Left: JAO AI Illustrated Character -->
-            <div class="col-lg-3 col-md-5 order-2 order-lg-1">
+            <div class="col-12 col-md-5 col-lg-3 order-2 order-lg-1">
                 <div class="hero-jao-stage p-2">
                     <span class="jao-speech-bubble">
                         <i class="fas fa-sparkles me-1"></i> Meet JAO AI
@@ -30,7 +30,7 @@
             </div>
 
             <!-- Center: Main Headline & CTAs -->
-            <div class="col-lg-5 col-md-7 order-1 order-lg-2">
+            <div class="col-12 col-lg-5 order-1 order-lg-2">
                 <div class="hero-badge-pill mb-3">
                     <img src="{{ url_for('static', filename='images/civicshield-icon.png') }}" alt="CivicShield AI" style="height: 20px; width: 20px; object-fit: contain;">
                     <span>CivicShield AI — Citizen Safety &amp; Grievance Portal</span>
@@ -46,7 +46,7 @@
                     CivicShield AI helps citizens report incidents, submit supporting evidence, and track complaint progress through a simple and secure online platform with guided help from <strong>JAO AI (Justice Assistance Officer)</strong>.
                 </p>
 
-                <div class="d-flex flex-wrap gap-3">
+                <div class="d-flex flex-wrap gap-3 hero-cta-group">
                     {% if current_user.is_authenticated %}
                         {% if current_user.is_admin_user %}
                             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-civic-primary btn-lg px-4">
@@ -76,7 +76,7 @@
             </div>
 
             <!-- Right: Quick Docket Tracker Card -->
-            <div class="col-lg-4 order-3">
+            <div class="col-12 col-md-7 col-lg-4 order-3">
                 <div class="card card-civic p-4 shadow-md border">
                     <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                         <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1.05rem;">
@@ -115,34 +115,34 @@
         </div>
 
         <!-- Below Hero: Horizontal Feature Strip -->
-        <div class="feature-strip-bar mt-5">
-            <div class="row g-3 text-center text-md-start align-items-center">
-                <div class="col-6 col-lg-3">
-                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+        <div class="feature-strip-bar">
+            <div class="row g-3 text-start align-items-center">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-start gap-2">
                         <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
                             <i class="fas fa-lock"></i>
                         </span>
                         <span class="small fw-semibold text-dark">Protected Evidence Storage</span>
                     </div>
                 </div>
-                <div class="col-6 col-lg-3">
-                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-start gap-2">
                         <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
                             <i class="fas fa-timeline"></i>
                         </span>
                         <span class="small fw-semibold text-dark">Complaint Tracking</span>
                     </div>
                 </div>
-                <div class="col-6 col-lg-3">
-                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-start gap-2">
                         <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
                             <i class="fas fa-language"></i>
                         </span>
                         <span class="small fw-semibold text-dark">English &amp; தமிழ் Support</span>
                     </div>
                 </div>
-                <div class="col-6 col-lg-3">
-                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-start gap-2">
                         <span class="rounded-circle bg-indigo-light text-indigo d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
                             <i class="fas fa-shield-halved"></i>
                         </span>
@@ -167,7 +167,7 @@
 
         <div class="row g-3 align-items-stretch">
             <!-- Step 01 -->
-            <div class="col-lg col-md-6">
+            <div class="col-xl col-md-6">
                 <div class="step-card">
                     <div class="step-icon-circle">
                         <i class="fas fa-user-plus"></i>
@@ -180,12 +180,12 @@
                 </div>
             </div>
 
-            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+            <div class="col-xl-auto d-none d-xl-flex step-arrow-col">
                 <i class="fas fa-arrow-right"></i>
             </div>
 
             <!-- Step 02 -->
-            <div class="col-lg col-md-6">
+            <div class="col-xl col-md-6">
                 <div class="step-card">
                     <div class="step-icon-circle">
                         <i class="fas fa-file-lines"></i>
@@ -198,12 +198,12 @@
                 </div>
             </div>
 
-            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+            <div class="col-xl-auto d-none d-xl-flex step-arrow-col">
                 <i class="fas fa-arrow-right"></i>
             </div>
 
             <!-- Step 03 -->
-            <div class="col-lg col-md-6">
+            <div class="col-xl col-md-6">
                 <div class="step-card">
                     <div class="step-icon-circle">
                         <i class="fas fa-clipboard-check"></i>
@@ -216,12 +216,12 @@
                 </div>
             </div>
 
-            <div class="col-lg-auto d-none d-lg-flex step-arrow-col">
+            <div class="col-xl-auto d-none d-xl-flex step-arrow-col">
                 <i class="fas fa-arrow-right"></i>
             </div>
 
             <!-- Step 04 -->
-            <div class="col-lg col-md-6">
+            <div class="col-xl col-md-6">
                 <div class="step-card">
                     <div class="step-icon-circle">
                         <i class="fas fa-magnifying-glass-chart"></i>

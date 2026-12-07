@@ -65,24 +65,24 @@
         <div class="mb-5 px-md-3">
             <div class="d-flex justify-content-between text-center small position-relative mb-2">
                 <div style="flex: 1;">
-                    <div class="rounded-circle {% if s in ['Pending', 'Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}bg-royal text-white{% else %}bg-light text-muted{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; background-color: var(--primary-blue);">1</div>
-                    <div class="fw-semibold">Submitted</div>
+                    <div class="rounded-circle tracker-stepper-dot {% if s in ['Pending', 'Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}bg-royal text-white{% else %}bg-light text-muted{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; background-color: var(--primary-blue);">1</div>
+                    <div class="fw-semibold tracker-stepper-label">Submitted</div>
                 </div>
                 <div style="flex: 1;">
-                    <div class="rounded-circle {% if s in ['Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">2</div>
-                    <div class="fw-semibold">Station Review</div>
+                    <div class="rounded-circle tracker-stepper-dot {% if s in ['Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Verified', 'Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">2</div>
+                    <div class="fw-semibold tracker-stepper-label">Station Review</div>
                 </div>
                 <div style="flex: 1;">
-                    <div class="rounded-circle {% if s in ['Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">3</div>
-                    <div class="fw-semibold">Officer Assigned</div>
+                    <div class="rounded-circle tracker-stepper-dot {% if s in ['Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Assigned', 'Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">3</div>
+                    <div class="fw-semibold tracker-stepper-label">Officer Assigned</div>
                 </div>
                 <div style="flex: 1;">
-                    <div class="rounded-circle {% if s in ['Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">4</div>
-                    <div class="fw-semibold">Investigation</div>
+                    <div class="rounded-circle tracker-stepper-dot {% if s in ['Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem; {% if s in ['Under Investigation', 'Evidence Collected', 'Action Required', 'Resolved', 'Closed'] %}background-color: var(--primary-blue);{% endif %}">4</div>
+                    <div class="fw-semibold tracker-stepper-label">Investigation</div>
                 </div>
                 <div style="flex: 1;">
-                    <div class="rounded-circle {% if s in ['Resolved', 'Closed'] %}bg-success text-white{% elif s == 'Rejected' %}bg-danger text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem;">5</div>
-                    <div class="fw-semibold">{% if s == 'Rejected' %}Rejected{% else %}Resolved{% endif %}</div>
+                    <div class="rounded-circle tracker-stepper-dot {% if s in ['Resolved', 'Closed'] %}bg-success text-white{% elif s == 'Rejected' %}bg-danger text-white{% else %}bg-lavender-soft text-muted border{% endif %} d-inline-flex align-items-center justify-content-center mb-1 fw-bold" style="width: 34px; height: 34px; font-size: 0.82rem;">5</div>
+                    <div class="fw-semibold tracker-stepper-label">{% if s == 'Rejected' %}Rejected{% else %}Resolved{% endif %}</div>
                 </div>
             </div>
         </div>
